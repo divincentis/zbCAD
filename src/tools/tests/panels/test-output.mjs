@@ -245,10 +245,10 @@ const SNAP = '1-3/4" snap-lock, 17-3/4" on 23-7/8" coil';
   // A project can check out field by field and still be one the engine cannot draw. It must
   // not take the open project's place before that is known.
   const open = app.P.name;
-  app.ev('globalThis.realLayout = layoutFacet; layoutFacet = (f, e) => { if (P.name === "Trouble") throw new Error("boom"); return realLayout(f, e); }');
+  app.ev('globalThis.realAnalysis = analyzeProject; analyzeProject = (candidate, cache) => { if (candidate.name === "Trouble") throw new Error("boom"); return realAnalysis(candidate, cache); }');
   t.throws(() => app.load({ ...saved, name: 'Trouble' }), /could not be laid out/, 'a project the engine cannot draw is refused');
   t.ok(app.P.name === open && app.ev('R').L.size === app.P.facets.length && app.ev('R').total.count > 0, 'and the one that was open is still open, and still laid out');
-  app.ev('layoutFacet = realLayout');
+  app.ev('analyzeProject = realAnalysis');
 
   const fresh = boot(undefined, { autosave: saved });
   t.eq(fresh.P.facets.length, 5, 'autosave is restored on boot');
@@ -395,7 +395,7 @@ const SNAP = '1-3/4" snap-lock, 17-3/4" on 23-7/8" coil';
   view('project, staggered', () => { S.t = 'project'; app.type('d.lapMode', 'sel', 'stagger'); });
   view('project, purlins', () => app.type('d.lapMode', 'sel', 'purlin'));
   for (const b of ['m.w', 'm.h', 'm.top', 'm.inset', 'm.apex', 'm.skew', 'm.h2', 'pt.N.N', 'wk.N.len', 'wk.N.turn', 'f.walk0', 'e.N.allow', 'op.N.x', 'op.N.w', 'y.angle', 'y.offset', 'f.north', 'f.pitch', 'o.lap', 'o.stagger', 'k.extraPanels',
-    'q.cover', 'q.sheetW', 'q.rib', 'q.maxLen', 'q.minLen', 'q.lap', 'q.minSlope', 'q.psf', 'c.maxFt', 'c.maxLb', 'c.extra', 'p.idMax', 'd.lap', 'd.stagger', 'd.purlinSp', 'd.purlin0', 'd.ripMin', 'd.allow.eave', 'd.allow.jamb'])
+    'q.cover', 'q.sheetW', 'q.rib', 'q.maxLen', 'q.minLen', 'q.lap', 'q.minSlope', 'q.psf', 'c.maxFt', 'c.maxLb', 'c.extra', 'c.setupFt', 'p.idMax', 'd.lap', 'd.stagger', 'd.purlinSp', 'd.purlin0', 'd.ripMin', 'd.allow.eave', 'd.allow.jamb'])
     t.ok(seen.has(b), `the sweep reached ${b}`);
 }
 
@@ -488,8 +488,8 @@ const SNAP = '1-3/4" snap-lock, 17-3/4" on 23-7/8" coil';
   app.ev('newFacet')(app.P, app.P.packages[0], { ov: { profileId: 'p17' } });
   t.eq(coils().map(r => [r.width, r.gauge]), [[20, '24 ga'], [38, '26 ga']], 'a coil per stretch out and gauge, narrowest first');
   const back = app.ev('checkProject')(JSON.parse(JSON.stringify({ ...app.P, coil: { maxFt: 500, maxLb: 'x', extra: 3 }, profiles: [{ ...app.P.profiles[0], psf: 1.2 }] })));
-  t.eq([back.coil, back.profiles[0].psf], [{ maxFt: 500, maxLb: null, extra: 3 }, 1.2], 'coil limits and coil weight are saved with the project');
-  t.eq(app.ev('checkProject')({ packages: [], facets: [] }).coil, { maxFt: null, maxLb: null, extra: 0 }, 'and an older file opens with no limits');
+  t.eq([back.coil, back.profiles[0].psf], [{ maxFt: 500, maxLb: null, extra: 3, setupFt: 0, stock: [] }, 1.2], 'coil limits and coil weight are saved with the project');
+  t.eq(app.ev('checkProject')({ packages: [], facets: [] }).coil, { maxFt: null, maxLb: null, extra: 0, setupFt: 0, stock: [] }, 'and an older file opens with no limits');
   const csv = app.ev('buildCSV')('coil').trim().split('\r\n');
   t.ok(csv.length === 3 && csv[0].startsWith('Coil width (in),Gauge,Color,Profiles,Panel length (ft)') && csv[1].startsWith('20,24 ga,,"1-3/4"" snap-lock, 17-3/4"" on 23-7/8"" coil",150,250,289,3,50,'), 'coil order CSV');
   const pages = app.ev('reportPages')(DATE), pg = pages.find(x => x.title === 'Coil order'), txt = pg.ops.filter(o => o.k === 'text').map(o => o.s);
