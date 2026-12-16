@@ -143,6 +143,14 @@ menu{display:flex;justify-content:flex-end;gap:8px;margin:16px 0 0;padding:0}
 menu button{border:1px solid var(--rule2);background:var(--bg);border-radius:5px;padding:6px 12px;cursor:pointer}
 menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 #print{display:none}
+.tabs{overflow-x:auto;flex-shrink:0}
+.tabs button{white-space:nowrap}
+.seg{flex-wrap:wrap}
+#stockPanel summary,#pane summary{cursor:pointer;font-weight:600;margin:12px 0}
+#pane .compare{overflow:auto}
+#pane .compare tr.current{background:var(--sel)}
+#pane .compare td:first-child{padding-left:6px}
+@media(max-width:1100px){.tabs button{padding:7px 6px;font-size:12px}.tabs{padding-left:4px;padding-right:4px}}
 /* Phone and tablet: the three panes become three tabs. */
 @media (max-width:900px){
   #panes{display:flex;border-bottom:1px solid var(--rule2);background:var(--panel)}
@@ -192,6 +200,7 @@ menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;f
   <div id="mainc">
     <div class="tabs" id="tabs">
       <button data-tab="layout">Layout</button>
+      <button data-tab="compare">Compare</button>
       <button data-tab="cut">Cut list</button>
       <button data-tab="qty">Quantities</button>
       <button data-tab="warn">Warnings</button>
@@ -213,20 +222,22 @@ menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;f
   <div class="help">
     <p class="about">Lays out metal roof and wall panels from field dimensions. Every panel is numbered on a layout drawing, and the cut list is ready for the roll former, by location and by length. Long runs are split with laps, and splices are flagged. Area and waste are broken down by cause, and the whole job comes out as one vector PDF package, with CSV files as well.</p>
     <h4>Getting started</h4>
-    <p><b>Sample</b> loads a hip roof to look around in, and <b>New</b> starts an empty project. The project tree on the left holds the packages and their facets; select a facet to enter it. The tabs over the drawing show that facet's <b>Layout</b>, <b>Cut list</b>, <b>Quantities</b> and <b>Warnings</b>. On a phone, <b>Project</b>, <b>Inputs</b> and <b>Preview</b> switch between the three panes.</p>
+    <p><b>Sample</b> loads a hip roof to look around in, and <b>New</b> starts an empty project. The project tree on the left holds the packages and their facets; select a facet to enter it. The tabs over the drawing show that facet's <b>Layout</b>, <b>Compare</b>, <b>Cut list</b>, <b>Quantities</b> and <b>Warnings</b>. On a phone, <b>Project</b>, <b>Inputs</b> and <b>Preview</b> switch between the three panes.</p>
     <h4>Entering facets</h4>
     <p><b>Enter each facet from field dimensions.</b> A facet is one flat face of roof or wall, seen from in front with the eave or base at the bottom. Pick a template and type its sizes; the preview follows every keystroke. <b>Slope</b> mode takes dimensions as taped on the roof. <b>Plan + pitch</b> takes horizontal dimensions and stretches everything square to the eave by the slope factor.</p>
     <p><b>Lengths</b> can be typed any way: <code>126</code>, <code>126 1/2</code>, <code>10'-6 1/2"</code>, <code>10.5 ft</code>, <code>3.2 m</code>, or a sum like <code>=96+24</code>. What a bare number means, and how lengths and areas are shown, are project settings. Pitch takes <code>6:12</code>, <code>26.6 deg</code> or <code>50%</code>.</p>
     <p><b>Edges</b> are typed from the shape and can be changed by clicking the edge on the drawing. A length typed there sets the dimension that edge belongs to; on a hip or a rake it solves the height and leaves the lengths along the eave alone. Each type takes its allowance from the project defaults, and any one edge can override it. Eave, valley and wall-base allowances push the panel past the line; ridge, headwall, hip and top allowances cut it back; rake, sidewall, jamb and corner allowances pull the layout in from the edge, which changes the edge rip and not the length. The sides of an opening are typed the same way: on a roof the bottom is a headwall, the top an eave and the sides sidewalls; on a wall the sill is a top, the head a base and the sides jambs. A side drawn hard against the outline follows the outline. The dashed line on the drawing is where the metal ends.</p>
     <h4>Panels and waste</h4>
+    <p><b>Compare</b> tries different starts, edge balances, offsets and split rules on the selected facet. It keeps your panel direction and lap placement. Choose a priority and apply a row to see the drawing. Undo restores the previous layout.</p>
     <p><b>Panel IDs</b> read <code>R2-07</code>: facet R2, its seventh different panel counting from the start edge. Panels in a facet that can be swapped for one another share an ID, and the cut list gives how many to make: same length, same rip, same end cuts and laps. A mirror-image cut is a different panel.</p>
     <p><b>Long runs</b> are split when they pass the profile's maximum length, and the pieces together are longer than the run by one lap per joint. On standing seam every transverse seam is marked as needing a splice. Laps can line up across the facet, stagger on alternate strips, or snap to purlin lines.</p>
     <p><b>Waste</b> is coverage area less roof area, broken down by where it comes from: allowances, laps, angle cuts and notches, edge rips, and rounding.</p>
     <p><b>Packages</b> group facets ordered together, each with its own subtotal and PDF. Profile, laps and allowances are set once as project defaults, and a facet can override them. <b>Profiles</b> are a project library; the starter set is generic and must be checked against the manufacturer.</p>
     <h4>Output</h4>
-    <p><b>Output</b> is one click on PDF for the whole project. <b>Review and output</b>, the last row of the project tree, has print and three CSV files as well: by facet for marking and checking, by length for the roll former, and the coil order, and can limit any of them to one package.</p>
+    <p><b>Output</b> is one click on PDF for the whole project. <b>Review and output</b>, the last row of the project tree, has print and four CSV files as well: by facet, by length, coil order and coil schedule. Choose the whole project or one package.</p>
+    <p><b>Incomplete orders.</b> A facet with an error stays available for editing. Its area and pieces are excluded from totals. PDF and print sheets are marked as drafts, and CSV export asks before leaving out work.</p>
     <p><b>Extra panels</b> are spares: set a number on a package and it orders that many more of its longest panel in each profile and color, marked EXTRA.</p>
-    <p><b>Coil order</b>, a view of the cut list, is what to buy for the roll former: the linear length, area and weight of each coil width, gauge and color. Set a maximum coil length or weight in the project settings and it gives the number of coils and the length to order each at.</p>
+    <p><b>Coil order</b>, a view of the cut list, is what to buy for the roll former: the linear length, area and weight of each coil width, gauge and color. Set a maximum coil length or weight in the project settings to calculate the number of new coils and their length. Optional supplier sizes and partial rolls are matched to width, gauge, color and weight. The combined schedule uses partials first. Independent package estimates in a multi-package project assume new stock.</p>
     <h4>Shortcuts</h4>
     <table>
       <tr><td><code>Ctrl+S</code> / <code>Ctrl+O</code></td><td>Save / open the project</td></tr>
@@ -304,22 +315,26 @@ function fmtField(v){
   return f==='ftin'?fmtLen(v,'ftin',64):f==='ft'?+(v/12).toFixed(4)+"'":f==='mm'?+(v*MM).toFixed(1)+'mm':f==='dec'?+v.toFixed(4)+'"':fmtLen(v,'frac',64)+'"';
 }
 // For a length inside a sentence, where there is no column heading or units note to lean on.
-const fmtU=v=>fmtLen(v)+({frac:'"',dec:'"',mm:' mm'}[P.units.fmt]||'');
+const unitLength=(v,u)=>fmtLen(v,u.fmt,u.prec)+({frac:'"',dec:'"',mm:' mm'}[u.fmt]||'');
+const fmtU=v=>unitLength(v,P.units);
+// A coarser display preference must never shorten an ordered piece on a shop sheet.
+function fmtCut(v,u=P.units){
+  if(u.fmt==='dec')return v.toFixed(3).replace(/(\.\d\d)0$/,'$1');
+  if(u.fmt==='mm')return String(+(v*MM).toFixed(4));
+  if(u.fmt==='ft')return (v/12).toFixed(6).replace(/(\.\d\d\d*?)0+$/,'$1')+"'";
+  return fmtLen(v,u.fmt,Math.max(8,u.prec));
+}
 const FMTS={frac:'Fractional inches, 126 1/2',dec:'Decimal inches, 126.50',ftin:'Feet-inches, 10\'-6 1/2"',ft:"Decimal feet, 10.54'",mm:'Millimeters, 3213'};
 const UNIT_NOTE={dec:'decimal inches',frac:'inches',ftin:'feet and inches',ft:'decimal feet',mm:'millimeters'};
-function fmtArea(sf){
-  const a=P.units.area;
+function fmtArea(sf,u=P.units){
+  const a=u.area;
   return a==='sq'?(sf/100).toFixed(2)+' sq':a==='m2'?(sf*0.09290304).toFixed(1)+' m²':Math.round(sf).toLocaleString('en-US')+' sf';
 }
-const fmtRun=ft=>P.units.fmt==='mm'?(ft*0.3048).toFixed(1)+' m':ft.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+' ft';
+const fmtRun=(ft,u=P.units)=>u.fmt==='mm'?(ft*0.3048).toFixed(1)+' m':ft.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+' ft';
 const fmtPct=v=>(v*100).toFixed(1)+'%';
-// A report can show lengths its own way: the shop may want decimal inches while the screen
-// stays in feet and inches. Everything formats through P.units, so the report borrows it.
-function withFmt(fmt,fn){
-  const keep=P.units.fmt;
-  if(fmt)P.units.fmt=fmt;
-  try{return fn();}finally{P.units.fmt=keep;}
-}
+// Reports carry their own unit settings. Rendering a report never changes the editor.
+const outputUnits=(u,kind)=>({...u,fmt:u[kind]||u.fmt});
+const dimension=(v,u)=>fmtLen(v,u.fmt,u.prec);
 // Pitch is stored as rise in 12 however it was typed.
 function parsePitch(str){
   const s=String(str??'').trim().toLowerCase();let m;
@@ -373,7 +388,11 @@ function starterProfiles(){
 const newDefaults=()=>({profileId:'p2',color:'',allow:{eave:4},split:'max',lap:null,lapMode:'aligned',stagger:24,purlinSp:60,purlin0:0,round:0.25,ripMin:6});
 // What a coil can be ordered at: the supplier's or the decoiler's limit, in feet and pounds,
 // and a percentage over the cut list for leaders, tails and set-up scrap.
-const newCoil=()=>({maxFt:null,maxLb:null,extra:0});
+const newCoil=()=>({maxFt:null,maxLb:null,extra:0,setupFt:0,stock:[]});
+const validFeet=v=>Number.isFinite(v)&&v>0&&v<=1e6;
+function stockLengths(values){
+  return Array.isArray(values)?values.filter(validFeet).slice(0,100):[];
+}
 function newProject(){
   const p={app:'zbcad-panels',v:1,name:'Untitled project',jobNo:'',address:'',units:{bare:'in',fmt:'frac',prec:16,area:'sf',pdf:null,csv:null},sheet:'letter',idMax:10,seq:30,profiles:starterProfiles(),def:newDefaults(),coil:newCoil(),packages:[],facets:[]};
   p.packages.push({id:'k'+p.seq++,name:'Main roof',prefix:'',extraPanels:0,facetIds:[]});
@@ -412,7 +431,8 @@ function checkProject(raw){
   const u=obj(raw.units),c=obj(raw.coil);
   const p={app:'zbcad-panels',v:1,name:str(raw.name,'Untitled project'),jobNo:str(raw.jobNo),address:str(raw.address),
     units:{bare:pick(u.bare,{in:1,ft:1,mm:1},'in'),fmt:pick(u.fmt,UNIT_NOTE,'frac'),prec:[2,4,8,16].includes(u.prec)?u.prec:16,area:pick(u.area,{sf:1,sq:1,m2:1},'sf'),pdf:pick(u.pdf,UNIT_NOTE,null),csv:pick(u.csv,UNIT_NOTE,null)},
-    sheet:raw.sheet==='tabloid'?'tabloid':'letter',idMax:num(raw.idMax,10,4,40),seq:1,profiles:[],def:null,coil:{maxFt:num(c.maxFt,null,1,1e6),maxLb:num(c.maxLb,null,1,1e7),extra:num(c.extra,0,0,1000)},packages:[],facets:[]};
+    sheet:raw.sheet==='tabloid'?'tabloid':'letter',idMax:num(raw.idMax,10,4,40),seq:1,profiles:[],def:null,coil:{maxFt:num(c.maxFt,null,1,1e6),maxLb:num(c.maxLb,null,1,1e7),extra:num(c.extra,0,0,1000),setupFt:num(c.setupFt,0,0,1e6),
+      stock:arr(c.stock).map(x=>({key:str(x.key,'',3000),sizes:stockLengths(x.sizes),partials:stockLengths(x.partials)})).filter(x=>x.key&&(x.sizes.length||x.partials.length))},packages:[],facets:[]};
   const ids=new Set(),fresh=v=>{let id=str(v);while(!id||ids.has(id))id='x'+p.seq++;ids.add(id);return id;};
   p.profiles=checkProfiles(raw.profiles,fresh);
   if(!p.profiles.length)p.profiles=starterProfiles().map(q=>({...q,id:fresh(q.id)}));
@@ -429,7 +449,9 @@ function checkProject(raw){
     if(pick(o.lapMode,LAPMODES,''))ov.lapMode=o.lapMode;
     if(num(o.lap,null,0,600)!==null)ov.lap=+o.lap;
     if(num(o.stagger,null,0,6000)!==null)ov.stagger=+o.stagger;
-    facets.set(str(f.id),{id:fresh(f.id),mark:str(f.mark).trim().slice(0,4)||'?',name:str(f.name),kind,inputMode:kind==='roof'&&f.inputMode==='plan'?'plan':'slope',pitch:num(f.pitch,null,0,120),template,
+    // Only the first occurrence can be addressed by a package. Keep later work as unclaimed.
+    const key=str(f.id);
+    facets.set(facets.has(key)?Symbol():key,{id:fresh(f.id),mark:str(f.mark).trim().slice(0,4)||'?',name:str(f.name),kind,inputMode:kind==='roof'&&f.inputMode==='plan'?'plan':'slope',pitch:num(f.pitch,null,0,120),template,
       params:{w:num(m.w,n0.w,1),h:num(m.h,n0.h,1),top:num(m.top,n0.top,0),inset:num(m.inset,null),apex:num(m.apex,null),skew:num(m.skew,n0.skew),side:m.side==='left'?'left':'right',h2:num(m.h2,n0.h2,1)},
       custom,pts,walk,walk0:num(f.walk0,0,-360,360),edges:(Array.isArray(f.edges)?f.edges:[]).map(e=>({type:pick(obj(e).type,EDGE,null),allow:num(obj(e).allow,null,-600,600)})),
       openings:arr(f.openings).map(q=>({x:num(q.x,0),y:num(q.y,0),w:num(q.w,36,0),h:num(q.h,36,0),sides:[0,1,2,3].map(j=>{const s=obj(Array.isArray(q.sides)?q.sides[j]:null);return {type:pick(s.type,EDGE,null),allow:num(s.allow,null,-600,600)};})})),ov,north:num(f.north,null,-360,360),
@@ -451,7 +473,13 @@ function checkProject(raw){
   const placed=new Set();
   for(const k of arr(raw.packages)){
     const d=obj(k.def),kd=old?checkDef(d):null,mine=[];
-    const facetIds=(Array.isArray(k.facetIds)?k.facetIds:[]).filter(i=>facets.has(i)&&!placed.has(i)).map(i=>{placed.add(i);mine.push(facets.get(i));return facets.get(i).id;});
+    const facetIds=[];
+    for(const id of Array.isArray(k.facetIds)?k.facetIds:[]){
+      if(!facets.has(id)||placed.has(id))continue;
+      placed.add(id);
+      const f=facets.get(id);
+      mine.push(f);facetIds.push(f.id);
+    }
     for(const f of mine)if(!f.layout.wind)f.layout.wind=pick(d.wind,WIND,'');
     if(old&&!p.def)p.def=kd;
     else if(old)for(const f of mine){
@@ -484,10 +512,11 @@ const pkgOf=f=>P.packages.find(k=>k.facetIds.includes(f.id))||P.packages[0];
 const facetsOf=k=>k.facetIds.map(id=>P.facets.find(f=>f.id===id)).filter(Boolean);
 // A facet's working settings: the project defaults with the facet's overrides on top, and the
 // profile's own lap where neither says otherwise.
-function eff(f){
-  const pk=pkgOf(f),d=P.def,o=f.ov,profile=P.profiles.find(q=>q.id===(o.profileId??d.profileId))||P.profiles[0];
+function eff(f,project=P,pk=project.packages.find(k=>k.facetIds.includes(f.id))||project.packages[0],profiles){
+  const d=project.def,o=f.ov,id=o.profileId??d.profileId;
+  const profile=(profiles?profiles.get(id):project.profiles.find(q=>q.id===id))||project.profiles[0];
   return {profile,W:profile.cover,maxLen:profile.maxLen,minLen:profile.minLen,lap:o.lap??d.lap??profile.lap,split:o.split??d.split,lapMode:o.lapMode??d.lapMode,stagger:o.stagger??d.stagger,
-    purlinSp:d.purlinSp,purlin0:d.purlin0,round:d.round,ripMin:d.ripMin,allow:d.allow,color:d.color||profile.color,prefix:pk.prefix,idMax:P.idMax};
+    purlinSp:d.purlinSp,purlin0:d.purlin0,round:d.round,ripMin:d.ripMin,allow:d.allow,color:d.color||profile.color,prefix:pk.prefix,idMax:project.idMax,units:project.units};
 }
 
 // ---- facet geometry ---------------------------------------------------------------
@@ -557,15 +586,23 @@ function autoType(dx,dy,lower,kind){
 // Move every edge out (or in) by its own distance and re-find each corner where neighboring
 // offset lines cross. Two edges in one line with different offsets have no crossing, so that
 // corner becomes a step.
-function offsetPoly(pts,edges){
-  const n=pts.length,out=[];
+function offsetPoly(pts,edges,reversed=[]){
+  const n=pts.length,out=[],starts=[],ends=[];
   for(let i=0;i<n;i++){
     const a=edges[(i+n-1)%n],b=edges[i],p=pts[i];
     const pa=[p[0]+a.nx*a.d,p[1]+a.ny*a.d],pb=[p[0]+b.nx*b.d,p[1]+b.ny*b.d];
+    const corner=out.length;
     const cr=a.ux*b.uy-a.uy*b.ux;
     if(Math.abs(cr)<1e-9){out.push(pa);if(Math.hypot(pa[0]-pb[0],pa[1]-pb[1])>EPS)out.push(pb);}
     else{const t=((pb[0]-pa[0])*b.uy-(pb[1]-pa[1])*b.ux)/cr;out.push([pa[0]+a.ux*t,pa[1]+a.uy*t]);}
+    ends[(i+n-1)%n]=out[corner];starts[i]=out[out.length-1];
   }
+  // Two opposing setbacks can invert both axes and still leave a positive area.
+  // Check the direction of each surviving edge against the original.
+  edges.forEach((ed,i)=>{
+    const a=starts[i],b=ends[i];
+    if(ed.len>EPS&&(b[0]-a[0])*ed.ux+(b[1]-a[1])*ed.uy<=EPS)reversed.push(i);
+  });
   return out;
 }
 const yAt=(e,x)=>e.y1+(x-e.x1)*(e.y2-e.y1)/(e.x2-e.x1);
@@ -611,7 +648,7 @@ function stripsFor(xmin,xmax,W,y,ripMin){
 // pieces add up to the run plus one lap per joint. `datum` is where the lap lines are measured
 // from: sharing it across a facet is what keeps them in one line where run bottoms differ.
 function splitRun(b,t,o){
-  const {M,lap,minLen}=o,L=t-b,res={cuts:[[b,t]],unsnapped:0,rebalanced:false,over:false};
+  const {M,lap,minLen,limit=50000}=o,L=t-b,res={cuts:[[b,t]],unsnapped:0,rebalanced:false,over:false};
   if(!(M>0)||L<=M+EPS)return res;
   if(!(M-lap>1)){res.over=true;return res;}
   if(o.rule==='eave'){
@@ -622,6 +659,7 @@ function splitRun(b,t,o){
   const cuts=[],step=M-lap;
   if(o.rule==='equal'){
     const n=Math.ceil((L-lap)/step-1e-9),len=(L+(n-1)*lap)/n;
+    if(n>limit)return {...res,overflow:true};
     for(let i=0,y=b;i<n;i++,y+=len-lap)cuts.push([y,i===n-1?t:y+len]);
   }else{
     let y=b;
@@ -632,6 +670,7 @@ function splitRun(b,t,o){
         const line=o.purlin0+Math.floor((top-lap/2-o.purlin0)/o.purlinSp+1e-9)*o.purlinSp+lap/2;
         if(line-y>=Math.max(minLen,lap+1)-EPS)top=line;else res.unsnapped++;
       }else top=o.datum+Math.floor((y-o.datum)/step+1e-9)*step+M;
+      if(cuts.length>=limit-1||top-lap<=y)return {...res,overflow:true};
       cuts.push([y,top]);y=top-lap;
     }
     cuts.push([y,t]);
@@ -642,6 +681,13 @@ function splitRun(b,t,o){
     if(need>EPS&&ot[1]-ot[0]-need>=minLen-EPS){if(si>oi){s[0]-=need;ot[1]-=need;}else{s[1]+=need;ot[0]+=need;}res.rebalanced=true;}
   };
   if(cuts.length>1){fix(cuts.length-1,cuts.length-2);fix(0,1);}
+  // Moving a lap for minimum length can undo a successful snap.
+  if(o.mode==='purlin'&&o.rule!=='equal'&&o.purlinSp>0){
+    res.unsnapped=cuts.slice(1).filter(([y])=>{
+      const offset=y+lap/2-o.purlin0;
+      return Math.abs(offset-Math.round(offset/o.purlinSp)*o.purlinSp)>EPS;
+    }).length;
+  }
   res.cuts=cuts;
   return res;
 }
@@ -657,7 +703,28 @@ const wasteOf=q=>({sf:q.cover-q.slope,pct:q.slope>0?(q.cover-q.slope)/q.slope:0,
 // The layout engine: a pure function of the facet and its working settings. It never draws or
 // touches the document, which is what lets the suites drive it directly.
 function layoutFacet(f,e){
-  const W=e.W,warn=[],k=slopeK(f),pts=facetPts(f),n=pts.length,A=signedArea(pts),orient=A>=0?1:-1,q=q0();
+  const L=resolveGeometry(f,e);
+  if(!L.errors.length){
+    const runs=intersectStrips(L);
+    if(runs.length&&makePieces(L,runs))assignMarks(L);
+    else if(!L.errors.length)L.error('empty','No panels fit the adjusted outline. Check the allowances and openings.');
+  }
+  if(L.errors.length){
+    // Keep the outline for editing. No partial geometry may reach purchasing.
+    L.pieces=[];L.strips=[];L.seams=[];L.laps=[];L.q=q0();
+  }
+  return L;
+}
+
+function resolveGeometry(f,e){
+  const warn=[],issues=[],errors=[];
+  const note=(code,message,level='warning')=>{
+    issues.push({code,message,level});warn.push(message);
+    if(level==='error')errors.push(message);
+  };
+  const error=(code,message)=>note(code,message,'error');
+  const fmtU=v=>unitLength(v,e.units);
+  const W=e.W,k=slopeK(f),pts=facetPts(f),n=pts.length,A=signedArea(pts),orient=A>=0?1:-1,q=q0();
   const edges=pts.map((p,i)=>{
     const c=pts[(i+1)%n],dx=c[0]-p[0],dy=c[1]-p[1],len=Math.hypot(dx,dy)||1,auto=autoType(dx,dy,dx*orient>0,f.kind),ed=f.edges[i]||{};
     const type=ed.type||auto,val=ed.allow??e.allow[type]??0;
@@ -676,35 +743,42 @@ function layoutFacet(f,e){
   });
   const holeArea=holes.reduce((s,r)=>s+Math.abs(signedArea(r)),0),area=Math.max(Math.abs(A)-holeArea,0);
   // `bad` says which dimensions a geometry warning is about, so the inputs can point at them.
-  const bad={cross:false,gap:false,short:[],open:[]},L={f,e,k,pts,edges,holes,sides,cut:holes,off:pts,theta:0,strips:[],pieces:[],seams:[],laps:[],warn,q,bad};
+  const bad={cross:false,gap:false,short:[],open:[]},L={f,e,k,pts,edges,holes,sides,cut:holes,off:pts,theta:0,strips:[],pieces:[],seams:[],laps:[],warn,q,bad,issues,errors,note,error};
   q.slope=area/144;q.planKnown=f.pitch!=null;q.plan=q.planKnown?q.slope*12/Math.hypot(12,f.pitch):0;
   for(const ed of edges)q.trim[ed.type]=(q.trim[ed.type]||0)+ed.len/12;
-  if(n<3||area<1){warn.push('This facet has no area yet.');return L;}
-  if(pts.gap>0.5){bad.gap=true;warn.push(`The custom perimeter does not close: the last edge ends ${fmtU(pts.gap)} from the start.`);}
-  if(selfIntersects(pts)){bad.cross=true;warn.push('The outline crosses itself. Fix the dimensions before using this layout.');return L;}
+  if(n<3||!Number.isFinite(area)||Math.abs(A)<EPS){error('area','This facet has no area yet.');return L;}
+  if(pts.gap>0.5){bad.gap=true;error('gap',`The custom perimeter does not close: the last edge ends ${fmtU(pts.gap)} from the start.`);}
+  if(selfIntersects(pts)){bad.cross=true;error('cross','The outline crosses itself. Fix the dimensions before using this layout.');return L;}
   // An opening has to lie on the facet and clear of the others. The strips below pair edges off
   // from the bottom up, so one that pokes past the outline, or into another opening, would be
   // paired with the wrong edge and come out as metal standing where there is no roof.
   const astray=rows.filter((i,j)=>!rectOnFacet(holes[j],pts));
-  if(astray.length)warn.push(`Opening ${astray.map(i=>i+1).join(', ')} is not wholly on the facet. Fix the openings before using this layout.`);
+  if(astray.length)error('outside',`Opening ${astray.map(i=>i+1).join(', ')} is not wholly on the facet. Fix the openings before using this layout.`);
   bad.open.push(...astray);
   holes.forEach((a,i)=>holes.forEach((b,j)=>{
     if(j<=i||Math.min(a[2][0],b[2][0])-Math.max(a[0][0],b[0][0])<=0.01||Math.min(a[2][1],b[2][1])-Math.max(a[0][1],b[0][1])<=0.01)return;
-    bad.open.push(rows[i],rows[j]);warn.push(`Openings ${rows[i]+1} and ${rows[j]+1} overlap. Fix the openings before using this layout.`);
+    bad.open.push(rows[i],rows[j]);error('overlap',`Openings ${rows[i]+1} and ${rows[j]+1} overlap. Fix the openings before using this layout.`);
   }));
   if(bad.open.length)return L;
-  if(!(W>=1)){warn.push('The profile coverage width must be at least 1".');return L;}
+  if(area<1){error('area','This facet has no remaining area.');return L;}
+  if(!(W>=1)){error('width','The profile coverage width must be at least 1".');return L;}
   // Short edges are ordinary (a jog in an eave, a stepped wall, a hip clipped at the corner), so
   // only one with next to no length is taken for a mistake: a corner typed twice, or a slip.
   const shortE=edges.filter(ed=>ed.len<1-EPS);
   bad.short=shortE.map(ed=>ed.i);
-  if(shortE.length)warn.push(`Edge ${shortE.map(ed=>ed.i+1).join(', ')} is shorter than one inch. Check the dimensions.`);
-  if(f.inputMode==='plan'&&f.pitch==null)warn.push('Plan mode needs a pitch; until one is entered the dimensions are being used as slope lengths.');
-  if(f.kind==='roof'&&f.pitch!=null&&f.pitch<e.profile.minSlope-EPS)warn.push(`Pitch ${fmtPitch(f.pitch)} is below this profile's minimum of ${e.profile.minSlope}:12.`);
+  if(shortE.length)note('shortEdge',`Edge ${shortE.map(ed=>ed.i+1).join(', ')} is shorter than one inch. Check the dimensions.`);
+  if(f.inputMode==='plan'&&f.pitch==null)note('pitchMissing','Plan mode needs a pitch; until one is entered the dimensions are being used as slope lengths.');
+  if(f.kind==='roof'&&f.pitch!=null&&f.pitch<e.profile.minSlope-EPS)note('pitch',`Pitch ${fmtPitch(f.pitch)} is below this profile's minimum of ${e.profile.minSlope}:12.`);
   const eaves=edges.filter(ed=>(ed.type==='eave'||ed.type==='base')&&Math.abs(ed.val)<EPS);
-  if(eaves.length)warn.push(`${EDGE[eaves[0].type]} edge ${eaves.map(ed=>ed.i+1).join(', ')} has no overhang or hook allowance.`);
+  if(eaves.length)note('overhang',`${EDGE[eaves[0].type]} edge ${eaves.map(ed=>ed.i+1).join(', ')} has no overhang or hook allowance.`);
 
-  const off=L.off=offsetPoly(pts,edges),y=f.layout;
+  const reversed=[],off=offsetPoly(pts,edges,reversed),y=f.layout;
+  if(reversed.length||orient*signedArea(off)<=EPS||selfIntersects(off)||off.some(p=>!p.every(Number.isFinite))){
+    bad.offset=reversed.length?reversed:edges.map(ed=>ed.i);
+    error('offset',`Allowances collapse or cross the metal outline. Check edges ${bad.offset.map(i=>i+1).join(', ')}.`);
+    return L;
+  }
+  L.off=off;
   // Turn the facet so the panels run straight up; everything below works in that frame.
   let th=0;
   if(y.dir==='angle')th=y.angle*DEG;
@@ -733,22 +807,27 @@ function layoutFacet(f,e){
     cut.push(c);cutRow.push(rows[h]);
   });
   L.cut=cut;
-  if(shut.length)warn.push(`The allowances on opening ${shut.map(i=>i+1).join(', ')} close it up, so the panels run across it.`);
+  if(shut.length)note('shut',`The allowances on opening ${shut.map(i=>i+1).join(', ')} close it up, so the panels run across it.`);
   // Opened out by its allowances, an opening can reach where the metal ends or another opening,
   // and the strips below would then pair its edges with the wrong ones.
-  if(astray2.length)warn.push(`The allowances on opening ${astray2.map(i=>i+1).join(', ')} carry it past where the metal ends. Fix the openings before using this layout.`);
+  if(astray2.length)error('offsetOutside',`The allowances on opening ${astray2.map(i=>i+1).join(', ')} carry it past where the metal ends. Fix the openings before using this layout.`);
   bad.open.push(...astray2);
   cut.forEach((a,i)=>cut.forEach((c,j)=>{
     if(j<=i||Math.min(a[2][0],c[2][0])-Math.max(a[0][0],c[0][0])<=0.01||Math.min(a[2][1],c[2][1])-Math.max(a[0][1],c[0][1])<=0.01)return;
-    bad.open.push(cutRow[i],cutRow[j]);warn.push(`With their allowances, openings ${cutRow[i]+1} and ${cutRow[j]+1} overlap. Fix the openings before using this layout.`);
+    bad.open.push(cutRow[i],cutRow[j]);error('offsetOverlap',`With their allowances, openings ${cutRow[i]+1} and ${cutRow[j]+1} overlap. Fix the openings before using this layout.`);
   }));
   if(bad.open.length)return L;
+  return L;
+}
+
+function intersectStrips(L){
+  const {off,cut,pts,theta:th,e,f,error}=L,W=e.W,y=f.layout;
   const rings=[off,...cut].map(r=>r.map(p=>rot(p,th))),slant=[];
   for(const r of rings)r.forEach((p,i)=>{const c=r[(i+1)%r.length];if(Math.abs(c[0]-p[0])>EPS)slant.push({x1:p[0],y1:p[1],x2:c[0],y2:c[1],xl:Math.min(p[0],c[0]),xr:Math.max(p[0],c[0])});});
   // Strips stop at the roof's own width. Where an eave overhang meets a hip the metal's corner
   // pokes an inch past it, and without this that corner would become a strip of its own.
   const xs0=rings[0].map(p=>p[0]),xr=pts.map(p=>rot(p,th)[0]),xmin=Math.max(Math.min(...xs0),Math.min(...xr)),xmax=Math.min(Math.max(...xs0),Math.max(...xr));
-  if((xmax-xmin)/W>4000){warn.push('That is more than 4,000 strips on one facet. Check the coverage width.');return L;}
+  if((xmax-xmin)/W>4000){error('strips','That is more than 4,000 strips on one facet. Check the coverage width.');return [];}
   const vx=[...new Set(rings.flat().map(p=>p[0]))].sort((a,b)=>a-b),runs=[];
   // Between two neighboring corner positions no edge starts or ends, so the metal inside a
   // strip is a stack of plain quads there. Every length and area below is exact for that reason,
@@ -778,16 +857,28 @@ function layoutFacet(f,e){
     const live=pcs.filter(pc=>pc.t-pc.b>0.01);
     if(live.length)runs.push({...st,pcs:live});
   }
-  if(!runs.length)return L;
+  L.xmin=xmin;
+  return runs;
+}
+
+function makePieces(L,runs){
+  const {e,f,q,pts,theta:th,xmin}=L,W=e.W;
+  // The profile limit applies to what the roll former is asked to make.
+  const M=e.round>0?Math.floor(e.maxLen/e.round+1e-9)*e.round:e.maxLen;
+  if(e.maxLen>0&&M<=0){L.error('maximum','The maximum panel length is smaller than the cut increment.');return false;}
   const all=runs.flatMap(r=>r.pcs),B0=Math.min(...all.map(pc=>pc.b)),T0=Math.max(...all.map(pc=>pc.t));
-  const eaveY=Math.min(...pts.map(p=>rot(p,th)[1])),ssmr=isSSMR(e.profile),flag={short:[],long:[],rip:[],rebal:0,unsnap:0,split:0};
+  const eaveY=Math.min(...pts.map(p=>rot(p,th)[1])),ssmr=isSSMR(e.profile),flag={short:[],long:[],rip:[],joints:0,rebal:0,unsnap:0,split:0};
   let mat=0;
-  runs.forEach((run,ri)=>{
+  for(const [ri,run] of runs.entries()){
     // Alternate strips get a shorter first piece, which moves their lap line without adding a joint.
     const made=[],sh=e.lapMode==='stagger'&&ri%2?e.stagger:0;
     for(const pc of run.pcs){
-      const r=splitRun(pc.b,pc.t,{M:e.maxLen,lap:e.lap,minLen:e.minLen,rule:e.split,mode:e.lapMode,datum:B0-sh,datumTop:T0+sh,purlinSp:e.purlinSp,purlin0:eaveY+e.purlin0}),cuts=r.cuts,Lrun=pc.t-pc.b,cw=pc.cb-pc.ca;
-      flag.unsnap+=r.unsnapped;if(r.rebalanced)flag.rebal++;if(cuts.length>1)flag.split++;
+      const r=splitRun(pc.b,pc.t,{M,limit:50000-q.count-made.length,lap:e.lap,minLen:e.minLen,rule:e.split,mode:e.lapMode,datum:B0-sh,datumTop:T0+sh,purlinSp:e.purlinSp,purlin0:eaveY+e.purlin0}),cuts=r.cuts,Lrun=pc.t-pc.b,cw=pc.cb-pc.ca;
+      if(r.overflow||q.count+made.length+cuts.length>50000){
+        L.error('pieces','More than 50,000 pieces on one facet. Check the dimensions, maximum length and lap.');
+        return false;
+      }
+      flag.joints+=cuts.length-1;flag.unsnap+=r.unsnapped;if(r.rebalanced)flag.rebal++;if(cuts.length>1)flag.split++;
       const Ls=pc.slabs.filter(s=>s.xa<=pc.ca+EPS),Rs=pc.slabs.filter(s=>s.xb>=pc.cb-EPS),one=pc.slabs.length===1?pc.slabs[0]:null;
       const bL=Math.min(...Ls.map(s=>s.loA)),tL=Math.max(...Ls.map(s=>s.hiA)),bR=Math.min(...Rs.map(s=>s.loB)),tR=Math.max(...Rs.map(s=>s.hiB));
       // Cut angle off square, at the bottom and top of the run, where the run is one plain quad.
@@ -821,7 +912,15 @@ function layoutFacet(f,e){
     }
     for(const p of made){L.pieces.push(p);q.count++;q.lf+=p.len/12;q.cover+=W*p.len/144;q.gross+=e.profile.sheetW*p.len/144;}
     L.strips.push({index:ri+1,a:run.a,b:run.b,pieces:made});
-  });
+  }
+  q.strips=runs.length;q.wAllow=mat-q.slope*144;
+  for(const kk of ['wAllow','wLap','wAngle','wRip','wRound'])q[kk]/=144;
+  L.flag=flag;
+  return true;
+}
+
+function assignMarks(L){
+  const {e,f,flag}=L;
   // An ID names a panel, not a place: every piece that could be swapped for another carries
   // the same one, numbered in the order they are first met from the start edge. To be
   // swappable two pieces need the same ordered length, the same rip off the same leg, the
@@ -839,48 +938,110 @@ function layoutFacet(f,e){
   const pad=marks.size>99?3:2,note=(a,id)=>{if(!a.includes(id))a.push(id);};
   for(const p of L.pieces){
     p.id=`${e.prefix?e.prefix+'-':''}${f.mark}-${String(p.mark).padStart(pad,'0')}`;
-    if(p.raw<e.minLen-EPS)note(flag.short,p.id);
-    if(e.maxLen>0&&p.raw>e.maxLen+EPS)note(flag.long,p.id);
+    if(p.len<e.minLen-EPS)note(flag.short,p.id);
+    if(e.maxLen>0&&p.len>e.maxLen+EPS)note(flag.long,p.id);
     if(p.rip!=null&&p.rip<e.ripMin-EPS)note(flag.rip,p.id);
   }
-  q.strips=runs.length;q.wAllow=mat-area;
-  for(const kk of ['wAllow','wLap','wAngle','wRip','wRound'])q[kk]/=144;
+  validatePieces(L);
+}
+function validatePieces(L){
+  const {e,f,q,flag,note:issue}=L,y=f.layout,fmtU=v=>unitLength(v,e.units);
   const list=a=>a.length>6?`${a.slice(0,6).join(', ')} and ${a.length-6} more`:a.join(', ');
-  if(flag.long.length)warn.push(`Over the ${fmtU(e.maxLen)} maximum and not split, because the lap is as long as the panel: ${list(flag.long)}.`);
-  if(flag.short.length)warn.push(`Under the ${fmtU(e.minLen)} minimum length: ${list(flag.short)}.`);
-  if(flag.rebal)warn.push(`${flag.rebal} run${flag.rebal>1?'s':''} had a lap moved so no piece falls under the ${fmtU(e.minLen)} minimum.`);
-  if(flag.rip.length)warn.push(`Edge rip under the ${fmtU(e.ripMin)} minimum at ${list(flag.rip)}. Balance the edge rips or change the start.`);
-  if(q.splices)warn.push(`${q.splices} transverse seam${q.splices>1?'s':''} on a standing seam profile: each REQUIRES SPLICE.`);
-  if(flag.unsnap)warn.push(`${flag.unsnap} lap${flag.unsnap>1?'s':''} could not be snapped to a purlin line.`);
+  if(flag.long.length)L.error('long',`Over the ${fmtU(e.maxLen)} maximum and not split, because the lap leaves too little usable length: ${list(flag.long)}.`);
+  if(flag.short.length)issue('short',`Under the ${fmtU(e.minLen)} minimum length: ${list(flag.short)}.`);
+  if(flag.rebal)issue('rebalance',`${flag.rebal} run${flag.rebal>1?'s':''} had a lap moved so no piece falls under the ${fmtU(e.minLen)} minimum.`,'info');
+  if(flag.rip.length)issue('rip',`Edge rip under the ${fmtU(e.ripMin)} minimum at ${list(flag.rip)}. Balance the edge rips or change the start.`);
+  if(q.splices)issue('splice',`${q.splices} transverse seam${q.splices>1?'s':''} on a standing seam profile: each REQUIRES SPLICE.`);
+  if(flag.unsnap)issue('unsnapped',`${flag.unsnap} lap${flag.unsnap>1?'s':''} could not be snapped to a purlin line.`);
   // Equal pieces puts each lap where the run's own length says, so it cannot also be asked where.
-  if(flag.split&&e.split==='equal'&&e.lapMode!=='aligned')warn.push(`Runs split into equal pieces set their own lap lines, so ${e.lapMode==='stagger'?'the stagger is':'the purlin lines are'} not used.`);
-  if(L.pieces.some(p=>p.id.length>e.idMax))warn.push(`Panel IDs here run longer than the ${e.idMax}-character limit set for the project.`);
+  if(flag.split&&e.split==='equal'&&e.lapMode!=='aligned')issue('lapMode',`Runs split into equal pieces set their own lap lines, so ${e.lapMode==='stagger'?'the stagger is':'the purlin lines are'} not used.`);
+  if(L.pieces.some(p=>p.id.length>e.idMax))issue('idLength',`Panel IDs here run longer than the ${e.idMax}-character limit set for the project.`);
   const side=y.start==='left'||y.start==='right'?y.start:null;
-  if(side&&e.profile.hand!=='either'&&e.profile.hand!==side)warn.push(`This profile lays from the ${e.profile.hand}, but the layout starts at the ${side} edge.`);
-  if(side&&y.wind===side)warn.push(`Panels start at the ${side} edge, so every sidelap opens toward the prevailing wind. Start from the other edge.`);
+  if(side&&e.profile.hand!=='either'&&e.profile.hand!==side)issue('hand',`This profile lays from the ${e.profile.hand}, but the layout starts at the ${side} edge.`);
+  if(side&&y.wind===side)issue('wind',`Panels start at the ${side} edge, so every sidelap opens toward the prevailing wind. Start from the other edge.`);
   return L;
+}
+
+// ---- layout comparison ----------------------------------------------------------
+// A bounded search within the selected panel direction. A changed split may
+// move joints, so never silently drop a purlin or stagger requirement.
+const PRIORITIES={lf:'Least metal',joints:'Fewest joints',rip:'Widest edge rip'};
+function layoutMetrics(L){
+  const {start,balance,offset}=L.f.layout;
+  const rip=L.pieces.reduce((v,p)=>Math.min(v,p.rip??L.e.W),L.e.W);
+  return {start,balance,offset,split:L.e.split,rip,lf:L.q.lf,count:L.q.count,
+    joints:L.flag?.joints||0,
+    waste:wasteOf(L.q).pct};
+}
+function compareLayouts(L){
+  const {f,e}=L,rows=[],seen=new Set();
+  const key=({start,balance,offset,split})=>JSON.stringify([start,balance,offset,split]);
+  const current=layoutMetrics(L);
+  seen.add(key(current));
+  if(L.errors.length)return {current,rows};
+  const reject=new Set(['hand','wind','short','rip','unsnapped','lapMode','pitchMissing','pitch','shut','idLength']);
+  const splits=e.lapMode==='aligned'?Object.keys(SPLITS):['max','eave'];
+  const starts=e.profile.hand==='either'?Object.keys(STARTS):[e.profile.hand];
+  for(const start of starts){
+    if(f.layout.wind===start||f.layout.wind&&start.startsWith('center'))continue;
+    const choices=start.startsWith('center')?[[false,0]]:[[false,0],[true,0],[false,e.W/4],[false,e.W/2],[false,e.W*3/4],[false,f.layout.offset]];
+    for(const [balance,offset] of choices)for(const split of splits){
+      if(!L.flag.joints&&split!==e.split&&splits.includes(e.split)&&f.template==='rect'&&!L.holes.length&&!L.theta)continue;
+      const id=key({start,balance,offset,split});
+      if(seen.has(id))continue;
+      seen.add(id);
+      const layout={...f.layout,start,balance,offset};
+      const candidate=layoutFacet({...f,layout},{...e,split});
+      if(candidate.errors.length||candidate.issues.some(x=>reject.has(x.code)))continue;
+      if(!candidate.flag.joints&&split!==e.split&&splits.includes(e.split))continue;
+      rows.push(layoutMetrics(candidate));
+    }
+  }
+  return {current,rows};
+}
+function rankedLayouts(rows,priority){
+  const score=r=>priority==='rip'?-r.rip:r[priority];
+  return rows.slice().sort((a,b)=>score(a)-score(b)||a.lf-b.lf||a.joints-b.joints||b.rip-a.rip);
 }
 
 // ---- results ----------------------------------------------------------------------
 let R;
-function compute(){
-  R={L:new Map(),pk:[],total:q0(),warn:[]};
-  // Two facets repeat each other's panel IDs when what those open with is the same, and that is
-  // the package's prefix as much as the facet's own ID.
-  const head=(pk,f)=>(pk.prefix?pk.prefix+'-':'')+f.mark,heads=new Map();
-  for(const pk of P.packages)for(const f of facetsOf(pk))heads.set(head(pk,f),(heads.get(head(pk,f))||0)+1);
-  for(const pk of P.packages){
-    const fs=facetsOf(pk),q=q0();
-    for(const f of fs){
-      const L=layoutFacet(f,eff(f));
-      if(heads.get(head(pk,f))>1)L.warn.push(`ID ${head(pk,f)} is used by more than one facet, so panel IDs repeat.`);
-      R.L.set(f.id,L);addQ(q,L.q);
-      for(const m of L.warn)R.warn.push({fid:f.id,mark:f.mark,m});
-    }
-    const g={pk,facets:fs,q};g.extra=extrasOf(g);
-    R.pk.push(g);addQ(R.total,q);
+// One cached layout per live facet. A key includes inherited settings so a profile
+// edit also invalidates every facet using that profile, even after an undo.
+const layoutCache=new WeakMap();
+function compute(){return R=analyzeProject(P,layoutCache);}
+function analyzeProject(project,cache){
+  const result={L:new Map(),pk:[],total:q0(),warn:[]};
+  const index=list=>new Map(list.map(x=>[x.id,x]));
+  const facets=index(project.facets),profiles=index(project.profiles),heads=new Map();
+  const head=(pk,f)=>(pk.prefix?pk.prefix+'-':'')+f.mark;
+  for(const pk of project.packages){
+    const fs=pk.facetIds.map(id=>facets.get(id)).filter(Boolean);
+    for(const f of fs)heads.set(head(pk,f),(heads.get(head(pk,f))||0)+1);
+    result.pk.push({pk,facets:fs,layouts:new Map(),q:q0(),omitted:[],coil:project.coil,packageCount:project.packages.length});
   }
-  return R;
+  for(const g of result.pk){
+    for(const f of g.facets){
+      const e=eff(f,project,g.pk,profiles),id=head(g.pk,f),duplicate=heads.get(id)>1;
+      const key=cache&&JSON.stringify([f,{...e,units:[e.units.fmt,e.units.prec]},duplicate]),prior=cache?.get(f);
+      let L=prior&&prior.key===key?prior.layout:null;
+      if(!L){
+        L=layoutFacet(f,e);
+        if(duplicate)L.note('duplicate',`ID ${id} is used by more than one facet, so panel IDs repeat.`);
+        cache?.set(f,{key,layout:L});
+      }
+      g.layouts.set(f.id,L);result.L.set(f.id,L);
+      if(L.errors.length)g.omitted.push(f.mark);
+      else addQ(g.q,L.q);
+      for(const {level,code,message} of L.issues)result.warn.push({fid:f.id,mark:f.mark,level,code,m:message});
+    }
+    g.extra=extrasOf(g);addQ(result.total,g.q);
+  }
+  return result;
+}
+function incomplete(gs){
+  const missing=gs.filter(g=>g.omitted.length).map(g=>g.pk.name+' ('+g.omitted.join(', ')+')');
+  return missing.length?'Incomplete order. Totals and cut lists exclude '+missing.join(', ')+'.':'';
 }
 // Spares against a mistake or damage: so many more of the longest panel in each profile and
 // color a package orders, since a long panel can be cut down to stand in for any shorter one.
@@ -889,7 +1050,7 @@ function compute(){
 function extrasOf(g){
   const m=new Map();
   if(g.pk.extraPanels>0)for(const f of g.facets){
-    const L=R.L.get(f.id),k=profKey(L);
+    const L=g.layouts.get(f.id),k=profKey(L);
     for(const p of L.pieces)if(!m.has(k)||p.len>m.get(k).len)m.set(k,{key:k,prof:L.e.profile,color:L.e.color,len:p.len,qty:g.pk.extraPanels});
   }
   return [...m.values()];
@@ -897,8 +1058,8 @@ function extrasOf(g){
 const ordered=g=>({count:g.q.count+g.extra.reduce((a,x)=>a+x.qty,0),lf:g.q.lf+g.extra.reduce((a,x)=>a+x.qty*x.len/12,0)});
 const extraNote=gs=>{const n=gs.reduce((a,g)=>a+g.extra.reduce((b,x)=>b+x.qty,0),0),each=[...new Set(gs.filter(g=>g.extra.length).map(g=>g.pk.extraPanels))];
   return n?`Includes ${n} extra panel${n>1?'s':''}: ${each.length>1?'each package\'s own number':each[0]} at the longest length of each profile and color in a package.`:'';};
-const scopePks=only=>R.pk.filter(g=>!only||g.pk.id===only);
-const piecesOf=g=>g.facets.flatMap(f=>R.L.get(f.id).pieces);
+const scopePks=(only,result=R)=>result.pk.filter(g=>!only||g.pk.id===only);
+const piecesOf=g=>g.facets.flatMap(f=>g.layouts.get(f.id).pieces);
 const profKey=L=>L.e.profile.id+' / '+L.e.color;
 // One row per ID: the first piece that carries it stands for them all, with how many there are.
 function byMark(ps){
@@ -912,7 +1073,7 @@ const idCounts=ps=>byMark(ps).map(r=>r.p.id+(r.qty>1?' ×'+r.qty:'')).join(', ')
 function production(gs){
   const m=new Map();
   for(const g of gs)for(const f of g.facets){
-    const L=R.L.get(f.id);
+    const L=g.layouts.get(f.id);
     for(const p of L.pieces){
       const k=profKey(L)+'|'+p.len.toFixed(4);
       if(!m.has(k))m.set(k,{len:p.len,profile:L.e.profile.name,color:L.e.color,pieces:[]});
@@ -930,7 +1091,8 @@ function production(gs){
 function purchasing(gs){
   const m=new Map();
   for(const g of gs)for(const f of g.facets){
-    const L=R.L.get(f.id),k=profKey(L);
+    const L=g.layouts.get(f.id),k=profKey(L);
+    if(L.errors.length)continue;
     if(!m.has(k))m.set(k,{profile:L.e.profile.name,color:L.e.color,count:0,lf:0,cover:0,gross:0});
     const r=m.get(k);r.count+=L.q.count;r.lf+=L.q.lf;r.cover+=L.q.cover;r.gross+=L.q.gross;
   }
@@ -950,55 +1112,125 @@ const coilPsf=p=>p.psf??GAUGE_PSF[(/^\s*(\d+)\s*(?:ga|$)/i.exec(p.gauge)||[])[1]
 // coils, so the pieces are packed whole and every coil is ordered at the length of the fullest
 // one. That gives one quantity and one length to order, and it is always enough to make
 // every piece.
-function coilOrder(gs){
-  const m=new Map(),c=P.coil,k=1+c.extra/100;
-  const add=(p,color,lens)=>{
-    const psf=coilPsf(p),key=[p.sheetW,p.gauge,color,psf].join('|');
-    if(!m.has(key))m.set(key,{width:p.sheetW,gauge:p.gauge,color,psf,profiles:[],lens:[]});
+// Each leaf holds one coil's used length. Interior nodes hold the minimum below
+// them so both first fit and the emptiest coil take logarithmic time per piece.
+function packCoils(items,room){
+  const sorted=items.slice().sort((a,b)=>b.len-a.len);
+  if(room===Infinity)return [{used:items.reduce((s,x)=>s+x.len/12,0),items:sorted}];
+  function pack(count){
+    const size=2**Math.ceil(Math.log2(count||items.length));
+    const tree=new Float64Array(2*size).fill(Infinity),bins=[];
+    const open=()=>bins.push({used:0,items:[]});
+    for(let i=0;i<count;i++){open();tree[size+i]=0;}
+    for(let i=size-1;i;i--)tree[i]=Math.min(tree[2*i],tree[2*i+1]);
+    for(const item of sorted){
+      const feet=item.len/12,limit=count?tree[1]:room-feet+EPS;
+      let i=1;
+      if(tree[1]>limit){i=size+bins.length;open();}
+      else while(i<size)i=tree[i*2]<=limit?i*2:i*2+1;
+      const bin=bins[i-size];
+      bin.used+=feet;bin.items.push(item);
+      tree[i]=bin.used;
+      while(i>1){i=Math.floor(i/2);tree[i]=Math.min(tree[i*2],tree[i*2+1]);}
+    }
+    return bins;
+  }
+  const fit=pack(0);
+  if(fit.length===1)return fit;
+  const even=pack(fit.length),peak=bins=>bins.reduce((n,b)=>Math.max(n,b.used),0);
+  return peak(even)<peak(fit)?even:fit;
+}
+
+const coilKey=(p,color)=>JSON.stringify([p.sheetW,p.gauge,color,coilPsf(p)]);
+// A partial roll is a physical item. Use it at most once, and only against the
+// combined order so independent package estimates cannot both claim it.
+function usePartials(items,lengths,cap,k,setup){
+  if(!lengths.length)return {pending:items,bins:[]};
+  const bins=lengths.map((length,i)=>({length,source:'Partial '+(i+1),items:[],used:0}))
+    .filter(b=>b.length<=cap+EPS).sort((a,b)=>a.length-b.length);
+  const pending=[];
+  for(const x of items.slice().sort((a,b)=>b.len-a.len)){
+    const bin=bins.find(b=>(b.used+x.len/12)*k+setup<=b.length+EPS);
+    if(bin){bin.items.push(x);bin.used+=x.len/12;}
+    else pending.push(x);
+  }
+  return {pending,bins:bins.filter(b=>b.items.length)};
+}
+function coilOrder(gs,c=gs[0]?.coil||newCoil()){
+  const m=new Map(),k=1+c.extra/100,setup=c.setupFt||0;
+  function add(g,p,color,piece,qty=1){
+    const psf=coilPsf(p),key=coilKey(p,color);
+    if(!m.has(key))m.set(key,{key,width:p.sheetW,gauge:p.gauge,color,psf,profiles:[],items:[]});
     const r=m.get(key);
     if(!r.profiles.includes(p.name))r.profiles.push(p.name);
-    for(const l of lens)r.lens.push(l);
-  };
-  for(const g of gs){
-    for(const f of g.facets){const L=R.L.get(f.id);add(L.e.profile,L.e.color,L.pieces.map(x=>x.len/12));}
-    for(const x of g.extra)add(x.prof,x.color,Array(x.qty).fill(x.len/12));
+    const item={packageId:g.pk.id,pk:g.pk.name,profile:p.name,profileId:p.id,id:piece.id||'EXTRA',len:piece.len};
+    for(let i=0;i<qty;i++)r.items.push(item);
   }
-  return [...m.values()].filter(r=>r.lens.length).map(({lens,...r})=>{
-    // plf: pounds per foot of this coil. Without a weight, a weight limit cannot be applied.
-    const lf=lens.reduce((a,b)=>a+b,0),plf=r.psf==null?null:r.psf*r.width/12,byWt=plf&&c.maxLb?c.maxLb/plf:Infinity;
-    const cap=Math.min(c.maxFt||Infinity,byWt),longest=lens.reduce((a,b)=>Math.max(a,b),0),over=longest*k>cap+EPS,room=over?longest:cap/k;
-    let n=1,each=lf;
-    if(cap<Infinity){
-      // First fit, longest first, settles how many coils it takes. Dealing the same pieces to
-      // the emptiest of that many coils evens them out, and is kept when it still fits.
-      lens.sort((a,b)=>b-a);
-      const fit=[];
-      for(const l of lens){const i=fit.findIndex(b=>b+l<=room+EPS);if(i<0)fit.push(l);else fit[i]+=l;}
-      const even=fit.map(()=>0);
-      for(const l of lens)even[even.indexOf(Math.min(...even))]+=l;
-      n=fit.length;each=Math.min(Math.max(...fit),Math.max(...even));
-    }
-    // Ordered by the whole foot, short of pushing a coil past the limit it was packed to.
-    each=Math.max(each*k,Math.min(Math.ceil(each*k-EPS),over?Infinity:cap));
-    const wt=v=>plf==null?null:v*plf;
-    return {...r,lf,sf:lf*r.width/12,lb:wt(lf),n,each,eachLb:wt(each),ordLf:n*each,ordSf:n*each*r.width/12,ordLb:wt(n*each),over,noWt:plf==null};
+  for(const g of gs){
+    for(const L of g.layouts.values())for(const piece of L.pieces)add(g,L.e.profile,L.e.color,piece);
+    for(const x of g.extra)add(g,x.prof,x.color,x,x.qty);
+  }
+  return [...m.values()].map(({items,...r})=>{
+    const lf=items.reduce((a,x)=>a+x.len/12,0),plf=r.psf==null?null:r.psf*r.width/12;
+    const cap=Math.min(c.maxFt||Infinity,plf&&c.maxLb?c.maxLb/plf:Infinity);
+    const stock=c.stock?.find(x=>x.key===r.key);
+    const sizes=(stock?.sizes||[]).filter(v=>v<=cap+EPS).sort((a,b)=>a-b);
+    const partials=stock?.partials||[],ignore=gs.length!==gs[0].packageCount&&partials.length>0;
+    const {pending,bins}=usePartials(items,ignore?[]:partials,cap,k,setup);
+    const longest=pending.reduce((a,x)=>Math.max(a,x.len/12),0);
+    const over=pending.length>0&&longest*k+setup>cap+EPS;
+    const unavailable=!!stock?.sizes.length&&pending.length>0&&(!sizes.length||longest*k+setup>sizes.at(-1)+EPS);
+    // Preserve the project's equal-length order convention. If no listed size
+    // fits, show the custom length needed and flag it for supplier review.
+    const ceiling=unavailable?cap:sizes.at(-1)??cap;
+    const fresh=pending.length?packCoils(pending,over?longest:(ceiling-setup)/k):[];
+    const needed=fresh.reduce((v,b)=>Math.max(v,b.used),0)*k+setup;
+    const each=!fresh.length?0:sizes.find(v=>v>=needed-EPS)??Math.max(needed,Math.min(Math.ceil(needed-EPS),over?Infinity:cap));
+    const n=fresh.length,wt=v=>plf==null?null:v*plf,partialCount=bins.length;
+    for(const bin of fresh)bins.push({...bin,source:'New',length:each});
+    const status=[over&&'Over limit',unavailable&&'Custom length required',c.maxLb&&!plf&&'Weight unverified',ignore&&'Partials excluded'].filter(Boolean).join(' / ')||(cap===Infinity?'No limit':'Within limits');
+    return {...r,lf,sf:lf*r.width/12,lb:wt(lf),n,each,eachLb:wt(each),ordLf:n*each,ordSf:n*each*r.width/12,ordLb:wt(n*each),over,noWt:plf==null,status,bins,setup,k,partialCount,ignore,unavailable};
   }).sort((a,b)=>a.width-b.width||a.gauge.localeCompare(b.gauge)||a.color.localeCompare(b.color));
 }
+
+// The schedule is derived from the actual winning packing. Keep package and
+// profile identity when two packages use the same mark or order identical extras.
+function coilSchedule(rows){
+  const out=[];
+  rows.forEach((r,i)=>r.bins.forEach((bin,j)=>{
+    const groups=new Map(),coil=(i+1)+'-'+(j+1);
+    for(const x of bin.items){
+      const key=JSON.stringify([x.packageId,x.profileId,x.id,x.len]);
+      if(!groups.has(key))groups.set(key,{...x,qty:0});
+      groups.get(key).qty++;
+    }
+    const remaining=Math.max(0,bin.length-bin.used*r.k-r.setup);
+    for(const x of groups.values())out.push({...x,coil,source:bin.source,length:bin.length,remaining,used:bin.used,row:r});
+  }));
+  return out;
+}
 const fmtLb=v=>v==null?'–':Math.round(v).toLocaleString('en-US')+' lb';
-const fmtFt=ft=>P.units.fmt==='mm'?(ft*0.3048).toFixed(1)+' m':Math.round(ft*10)/10===Math.round(ft)?Math.round(ft).toLocaleString('en-US')+' ft':fmtRun(ft);
+const fmtFt=(ft,u=P.units)=>u.fmt==='mm'?+(ft*0.3048).toFixed(4)+' m':ft.toLocaleString('en-US',{maximumFractionDigits:4})+' ft';
 const COIL_COLS=['Coil width','Gauge','Color','Profiles','Panel length','Coil area','Weight','Coils','Length each','Weight each','Order length'];
-const coilCells=r=>[fmtU(r.width),r.gauge,r.color,r.profiles.join('; '),fmtRun(r.lf),fmtArea(r.sf),fmtLb(r.lb),r.n,fmtFt(r.each),fmtLb(r.eachLb),fmtFt(r.ordLf)];
-function coilNotes(rows){
-  const c=P.coil,out=[],lim=[c.maxFt&&`${fmtFt(c.maxFt)}`,c.maxLb&&fmtLb(c.maxLb)].filter(Boolean);
-  out.push(`Coil area is stretch out times panel length. ${lim.length?`No coil is over ${lim.join(' or ')}`:'No coil limit is set, so each row is one coil'}${c.extra?`, and each carries ${+c.extra.toFixed(2)}% over its panels`:''}. No panel is made across two coils.`);
-  if(rows.some(r=>r.over))out.push('A panel is longer than the coil limit allows, so those coils are ordered over it: '+rows.filter(r=>r.over).map(r=>`${fmtU(r.width)} ${r.gauge}`).join(', ')+'.');
+const coilCells=(r,u=P.units)=>[unitLength(r.width,u),r.gauge,r.color,r.profiles.join('; '),fmtRun(r.lf,u),fmtArea(r.sf,u),fmtLb(r.lb),r.n,fmtFt(r.each,u),fmtLb(r.eachLb),fmtFt(r.ordLf,u)];
+function coilNotes(rows,c=P.coil,u=P.units){
+  const fmtU=v=>unitLength(v,u),out=[],lim=[c.maxFt&&fmtFt(c.maxFt,u),c.maxLb&&fmtLb(c.maxLb)].filter(Boolean);
+  const verified=rows.every(r=>!r.over&&!(c.maxLb&&r.noWt));
+  const limits=lim.length?(verified?'No coil is over ':'Requested coil limits are ')+lim.join(' or '):'No length or weight limit is set';
+  out.push(`Coil area is stretch out times panel length. ${limits}${c.extra?`, and each carries ${+c.extra.toFixed(2)}% over its panels`:''}. No panel is made across two coils.`);
+  if(rows.some(r=>r.partialCount))out.push('Order quantities include new rolls only. The schedule identifies partial rolls by their position in the project list. Package estimates within a multi-package project exclude partials.');
+  if(rows.some(r=>r.ignore))out.push('Partial rolls are reserved for the combined order. This package is priced using new rolls only.');
+  for(const r of rows)if(r.unavailable)out.push(`No listed size fits the required cuts on ${fmtU(r.width)} ${r.gauge} ${r.color}. Confirm a custom length of ${fmtFt(r.each,u)} before ordering.`);
+  if(c.setupFt)out.push(`Each coil includes ${fmtFt(c.setupFt,u)} for setup and tail scrap in addition to the percentage allowance.`);
+  if(rows.some(r=>r.over))out.push('A panel with its allowances is longer than the coil limit allows, so those coils are ordered over it: '+rows.filter(r=>r.over).map(r=>`${fmtU(r.width)} ${r.gauge}`).join(', ')+'.');
   if(rows.some(r=>r.noWt))out.push('No weight is known for '+[...new Set(rows.filter(r=>r.noWt).map(r=>r.gauge||'a blank gauge'))].join(', ')+(c.maxLb?', so the weight limit is not applied to it':'')+'. Give the profile a coil weight.');
   return out;
 }
 const angleText=p=>p.shape?'shape':[p.angB,p.angT].filter(a=>a!=null).map(a=>Math.abs(a).toFixed(1)+'°').filter((a,i,l)=>l.indexOf(a)===i).join(' / ');
-const lapText=p=>p.lapTop||p.lapBot?`${p.lapTop?fmtLen(p.lapTop):'–'} / ${p.lapBot?fmtLen(p.lapBot):'–'}`:'';
+const lapText=(p,u=P.units)=>p.lapTop||p.lapBot?`${p.lapTop?dimension(p.lapTop,u):'–'} / ${p.lapBot?dimension(p.lapBot,u):'–'}`:'';
 const WASTE=[['wAllow','Allowances'],['wLap','Laps'],['wAngle','Angle cuts and notches'],['wRip','Edge rips'],['wRound','Rounding']];
-function specLine(L){
+function specLine(L,u=P.units){
+  const fmtU=v=>unitLength(v,u);
   const e=L.e,p=e.profile,bits=[p.name,e.color,p.gauge,`${fmtU(p.cover)} coverage`].filter(Boolean);
   if(p.maxLen>0)bits.push(`max ${fmtU(p.maxLen)}, ${fmtU(e.lap)} lap`);
   return bits.join(' · ');
@@ -1013,6 +1245,7 @@ const HELV=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,
   556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
 function textW(s,size){let w=0;for(const ch of String(s)){const c=ch.charCodeAt(0);w+=c>=32&&c<=126?HELV[c-32]:556;}return w*size/1000;}
 function facetPlan(L,w,h,o={}){
+  const fmtLen=v=>dimension(v,o.units||L.e.units);
   const ops=[],m=o.margin??56,th=L.theta;
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
   // A piece cut on an angle is run square at its long side and trimmed after. Its blank is
@@ -1232,11 +1465,11 @@ function fitText(s,size,maxW){
 // ---- the package --------------------------------------------------------------------
 // Cover, overview, a sheet per facet, the production list, then quantities. `only` limits it
 // to one package. Returns pages of plan primitives for print and PDF to draw.
-// The layout is worked out before the report's units are borrowed: compute() words its warnings
-// as it goes, and those stay on the screen long after the report has gone.
-function reportPages(date,only){compute();return withFmt(P.units.pdf,()=>reportSheets(date,only));}
-function reportSheets(date,only){
-  const gs=scopePks(only),[PW,PH]=P.sheet==='tabloid'?[1224,792]:[792,612],M=36,BOT=PH-M-24,pages=[],z=PW/792;let pg,y,title;
+function reportPages(date,only){return reportSheets(date,only,P,compute());}
+function reportSheets(date,only,project,analysis){
+  const P=project,u=outputUnits(P.units,'pdf');
+  const fmtLen=v=>dimension(v,u),cut=v=>fmtCut(v,u),area=v=>fmtArea(v,u),run=v=>fmtRun(v,u);
+  const gs=scopePks(only,analysis),[PW,PH]=P.sheet==='tabloid'?[1224,792]:[792,612],M=36,BOT=PH-M-30,pages=[],z=PW/792;let pg,y,title;
   const T=(x,yy,s,o={})=>pg.ops.push({k:'text',x,y:yy,s:String(s),size:9,...o});
   const rule=(yy,xa=M,xb=PW-M,lw=0.5)=>pg.ops.push({k:'line',x1:xa,y1:yy,x2:xb,y2:yy,stroke:'rule',lw});
   // Every sheet is signed top right: the mark, the name, and where the tool lives.
@@ -1269,23 +1502,25 @@ function reportSheets(date,only){
   T(M,y+10,P.name,{size:26,bold:true});y+=40;
   for(const l of [P.jobNo&&'Job '+P.jobNo,P.address,date,only?'Package: '+gs[0].pk.name:`${gs.length} package${gs.length>1?'s':''}`].filter(Boolean)){T(M,y,l,{size:11,color:'muted'});y+=15;}
   y+=14;
+  const draft=incomplete(gs);
+  if(draft)sub(draft,11);
   const tq=gs.reduce((a,g)=>addQ(a,g.q),q0());
   table([{h:'Package',w:150*z,b:1},{h:'Profile and color',w:230*z,wrap:1},{h:'Facets',w:50*z,r:1},{h:'Pieces',w:50*z,r:1},{h:'Linear length',w:80*z,r:1},{h:'Roof area',w:80*z,r:1},{h:'Waste',w:80*z,r:1}],
-    [...gs.map(g=>({cells:[g.pk.name,purchasing([g]).map(r=>r.profile+(r.color?' / '+r.color:'')).join('; '),g.facets.length,ordered(g).count,fmtRun(ordered(g).lf),fmtArea(g.q.slope),fmtPct(wasteOf(g.q).pct)]})),
-     ...(gs.length>1?[{tot:1,cells:['Total','',gs.reduce((a,g)=>a+g.facets.length,0),gs.reduce((a,g)=>a+ordered(g).count,0),fmtRun(gs.reduce((a,g)=>a+ordered(g).lf,0)),fmtArea(tq.slope),fmtPct(wasteOf(tq).pct)]}]:[])]);
+    [...gs.map(g=>({cells:[g.pk.name,purchasing([g]).map(r=>r.profile+(r.color?' / '+r.color:'')).join('; '),g.facets.length-g.omitted.length,ordered(g).count,run(ordered(g).lf),area(g.q.slope),fmtPct(wasteOf(g.q).pct)]})),
+     ...(gs.length>1?[{tot:1,cells:['Total','',gs.reduce((a,g)=>a+g.facets.length-g.omitted.length,0),gs.reduce((a,g)=>a+ordered(g).count,0),run(gs.reduce((a,g)=>a+ordered(g).lf,0)),area(tq.slope),fmtPct(wasteOf(tq).pct)]}]:[])]);
   if(extraNote(gs))sub(extraNote(gs),8);
   // Quantities and waste, on the cover under the packages it totals.
   y+=6;T(M,y,'Quantities and waste',{size:13,bold:true});y+=20;
   const qCols=[{h:'Facet',w:92*z,b:1},{h:'Roof (slope)',w:66*z,r:1},{h:'Roof (plan)',w:62*z,r:1},{h:'Coverage',w:62*z,r:1},{h:'Gross',w:62*z,r:1},{h:'Waste',w:58*z,r:1},{h:'%',w:44*z,r:1},
     ...WASTE.map(([,l])=>({h:l.replace(' and notches',''),w:54.8*z,r:1}))];
-  const qRow=(label,q,tot)=>{const w=wasteOf(q);return {tot,cells:[label,fmtArea(q.slope),q.planKnown?fmtArea(q.plan):'–',fmtArea(q.cover),fmtArea(q.gross),fmtArea(w.sf),fmtPct(w.pct),...WASTE.map(([k])=>fmtArea(q[k]))]};};
+  const qRow=(label,q,tot)=>{const w=wasteOf(q);return {tot,cells:[label,area(q.slope),q.planKnown?area(q.plan):'–',area(q.cover),area(q.gross),area(w.sf),fmtPct(w.pct),...WASTE.map(([k])=>area(q[k]))]};};
   for(const g of gs){
     if(y+60>BOT)page();
     T(M,y,g.pk.name,{size:11,bold:true});y+=16;
-    table(qCols,[...g.facets.map(f=>qRow([f.mark,f.name].filter(Boolean).join(' '),R.L.get(f.id).q)),qRow('Package total',g.q,1)],{size:8});
+    table(qCols,[...g.facets.map(f=>g.layouts.get(f.id).errors.length?{cells:[f.mark,'Excluded']}:qRow([f.mark,f.name].filter(Boolean).join(' '),g.layouts.get(f.id).q)),qRow('Package total',g.q,1)],{size:8});
     const tr=Object.keys(g.q.trim).filter(k=>g.q.trim[k]>0.01);
-    if(tr.length)sub('Trim, linear length by edge type, each facet counted on its own (a ridge, hip or valley shared by two facets is in here twice): '+tr.map(k=>`${EDGE[k].toLowerCase()} ${fmtRun(g.q.trim[k])}`).join(', ')+'.',8);
-    if(g.q.splices)sub(`Splice locations: ${g.facets.filter(f=>R.L.get(f.id).q.splices).map(f=>`${f.mark} ${R.L.get(f.id).q.splices}`).join(', ')}; ${g.q.splices} in all.`,8);
+    if(tr.length)sub('Trim, linear length by edge type, each facet counted on its own (a ridge, hip or valley shared by two facets is in here twice): '+tr.map(k=>`${EDGE[k].toLowerCase()} ${run(g.q.trim[k])}`).join(', ')+'.',8);
+    if(g.q.splices)sub(`Splice locations: ${g.facets.filter(f=>g.layouts.get(f.id).q.splices).map(f=>`${f.mark} ${g.layouts.get(f.id).q.splices}`).join(', ')}; ${g.q.splices} in all.`,8);
   }
   if(gs.length>1)table(qCols,[qRow('Project total',tq,1)],{size:8});
   sub('Waste is coverage area less roof slope area. Gross area is the stretch out times ordered length: the metal bought.',8);
@@ -1298,26 +1533,30 @@ function reportSheets(date,only){
     for(const f of g.facets){
       if(i&&i%cols===0)y+=th+34;
       if(y+th+20>BOT){page();i=0;}
-      const L=R.L.get(f.id),x=M+(i%cols)*tw;
-      pg.ops.push(...facetPlan(L,tw-10,th,{x,y:y-10,margin:12,thumb:true}).ops);
+      const L=g.layouts.get(f.id),x=M+(i%cols)*tw;
+      pg.ops.push(...facetPlan(L,tw-10,th,{units:u,x,y:y-10,margin:12,thumb:true}).ops);
       T(x+(tw-10)/2,y+th+4,fitText([f.mark,f.name].filter(Boolean).join(' '),8.5,tw-14),{size:8.5,bold:true,anchor:'middle'});
-      T(x+(tw-10)/2,y+th+15,`${fmtArea(L.q.slope)} · ${L.q.count} pieces`,{size:7.5,anchor:'middle',color:'muted'});
+      T(x+(tw-10)/2,y+th+15,`${area(L.q.slope)} · ${L.q.count} pieces`,{size:7.5,anchor:'middle',color:'muted'});
       i++;
     }
   }
   // One sheet per facet: the layout drawing with that facet's cut list beside it.
-  const locCols=[{h:'ID',w:46,b:1},{h:'Qty',w:24,r:1},{h:'Length',w:50,r:1},{h:'Short side',w:48,r:1},{h:'Angle',w:38,r:1},{h:'Lap t / b',w:52,r:1},{h:'Splice',w:24,c:'accent'},{h:'Rip',w:34,r:1}];
-  const locRow=({p,qty})=>({cells:[p.id,qty,fmtLen(p.len),p.square?'':fmtLen(p.short),angleText(p),lapText(p),p.splice?'SPL':'',p.rip!=null?fmtLen(p.rip):'']});
+  const locCols=[{h:'ID',w:46,b:1},{h:'Qty',w:24,r:1},{h:'Length',w:76,r:1},{h:'Short side',w:48,r:1},{h:'Angle',w:38,r:1},{h:'Lap t / b',w:52,r:1},{h:'Splice',w:24,c:'accent'},{h:'Rip',w:34,r:1}];
+  const locRow=({p,qty})=>({cells:[p.id,qty,cut(p.len),p.square?'':fmtLen(p.short),angleText(p),lapText(p,u),p.splice?'SPL':'',p.rip!=null?fmtLen(p.rip):'']});
   for(const g of gs)for(const f of g.facets){
-    const L=R.L.get(f.id),q=L.q;
+    const L=g.layouts.get(f.id),q=L.q;
     page(`Facet ${f.mark}${f.name?': '+f.name:''}`);
-    sub(`${g.pk.name} · ${specLine(L)}`);
-    T(M,y,[`${q.strips} strips, ${q.count} pieces`,fmtRun(q.lf),`${f.kind} ${fmtArea(q.slope)}`,`waste ${fmtPct(wasteOf(q).pct)}`,f.pitch!=null&&'pitch '+fmtPitch(f.pitch),f.inputMode==='plan'&&'entered as plan + pitch',`laid from the ${STARTS[f.layout.start].toLowerCase()}`,q.splices&&`${q.splices} splices required`].filter(Boolean).join(' · '),{size:8.5});
+    sub(`${g.pk.name} · ${specLine(L,u)}`);
+    if(L.errors.length){
+      sub('Excluded from totals and production. '+L.errors.join(' '),10);
+      continue;
+    }
+    T(M,y,[`${q.strips} strips, ${q.count} pieces`,run(q.lf),`${f.kind} ${area(q.slope)}`,`waste ${fmtPct(wasteOf(q).pct)}`,f.pitch!=null&&'pitch '+fmtPitch(f.pitch),f.inputMode==='plan'&&'entered as plan + pitch',`laid from the ${STARTS[f.layout.start].toLowerCase()}`,q.splices&&`${q.splices} splices required`].filter(Boolean).join(' · '),{size:8.5});
     y+=10;
     // An ID is what the piece is marked with, so its column widens for a long one and never cuts it short.
     const rows=byMark(L.pieces),cols=[{...locCols[0],w:rows.reduce((a,r)=>Math.max(a,textW(r.p.id,7.5)*1.06+8),locCols[0].w)},...locCols.slice(1)];
     const tabW=cols.reduce((a,c)=>a+c.w,0),dw=PW-2*M-tabW-16,top=y;
-    pg.ops.push(...facetPlan(L,dw,BOT-top,{x:M,y:top}).ops);
+    pg.ops.push(...facetPlan(L,dw,BOT-top,{units:u,x:M,y:top}).ops);
     y=top+12;
     table(cols,rows.map(locRow),{x:M+dw+16,size:7.5});
   }
@@ -1327,9 +1566,9 @@ function reportSheets(date,only){
     page('Production cut list: '+g.pk.name);
     sub('Identical ordered lengths together, longest first. Mark each piece with its ID.');
     table([{h:'Qty',w:40,r:1},{h:'Length',w:74,r:1},{h:'Mark with ID',w:(PW-2*M)-114-250*z,wrap:1},{h:'Profile',w:160*z},{h:'Color',w:90*z}],
-      production([g]).map(r=>({cells:[r.qty,fmtLen(r.len),r.ids,r.profile,r.color]})));
+      production([g]).map(r=>({cells:[r.qty,cut(r.len),r.ids,r.profile,r.color]})));
     table([{h:'Profile',w:220*z,b:1},{h:'Color',w:120*z},{h:'Pieces',w:60*z,r:1},{h:'Linear length',w:100*z,r:1},{h:'Coverage area',w:100*z,r:1},{h:'Gross area',w:100*z,r:1}],
-      purchasing([g]).map(r=>({cells:[r.profile,r.color,r.count,fmtRun(r.lf),fmtArea(r.cover),fmtArea(r.gross)]})));
+      purchasing([g]).map(r=>({cells:[r.profile,r.color,r.count,run(r.lf),area(r.cover),area(r.gross)]})));
   }
   // Coil order: the whole scope as one order, then each package on its own.
   if(tq.count){
@@ -1338,33 +1577,46 @@ function reportSheets(date,only){
     const coilTable=(name,rows)=>{
       if(y+50>BOT)page();
       T(M,y,name,{size:11,bold:true});y+=16;
-      table(COIL_COLS.map((h,i)=>({h,w:cw[i]*z,r:i>3,b:!i,wrap:i===3})),rows.map(r=>({cells:coilCells(r)})),{size:8});
+      table(COIL_COLS.map((h,i)=>({h,w:cw[i]*z,r:i>3,b:!i,wrap:i===3})),rows.map(r=>({cells:coilCells(r,u)})),{size:8});
     };
     coilTable(gs.length>1?'All packages':gs[0].pk.name,all);
     if(gs.length>1)for(const g of gs)if(g.q.count)coilTable(g.pk.name,coilOrder([g]));
-    for(const l of coilNotes(all))sub(l,8);
+    for(const l of coilNotes(all,P.coil,u)){if(y+38>BOT)page();sub(l,8);}
+    if(all.some(r=>r.n>1||r.partialCount)){
+      page('Coil cut schedule');
+      sub('Each coil number identifies the material row in the combined order and the roll within that row. Remaining length is per roll, after allowances.');
+      table([{h:'Coil',w:50*z},{h:'Source',w:62*z},{h:'Roll',w:72*z,r:1},{h:'Package',w:92*z,wrap:1},{h:'Profile',w:110*z,wrap:1},{h:'Mark',w:90*z},{h:'Qty',w:46*z,r:1},{h:'Cut',w:84*z,r:1},{h:'Remaining',w:94*z,r:1}],
+        coilSchedule(all).map(x=>({cells:[x.coil,x.source,fmtFt(x.length,u),x.pk,x.profile,x.id,x.qty,cut(x.len),run(x.remaining)]})));
+    }
   }
   // Title blocks last, once the sheet count is known.
   pages.forEach((p,i)=>{
-    pg=p;rule(PH-M-12,M,PW-M,0.8);
+    pg=p;
+    if(draft)T(PW/2,PH-M-16,'DRAFT - INCOMPLETE ORDER',{size:8,bold:true,anchor:'middle',color:'accent'});
+    rule(PH-M-12,M,PW-M,0.8);
     T(M,PH-M,fitText(P.name+(P.jobNo?' · Job '+P.jobNo:''),8,PW*0.3),{size:8,bold:true});
-    T(PW/2,PH-M,`${fitText(p.title,7.5,PW*0.25)} · lengths in ${UNIT_NOTE[P.units.fmt]} · Verify all dimensions in field.`,{size:7.5,anchor:'middle',color:'muted'});
+    T(PW/2,PH-M,`${fitText(p.title,7.5,PW*0.25)} · lengths in ${UNIT_NOTE[u.fmt]} · Verify all dimensions in field.`,{size:7.5,anchor:'middle',color:'muted'});
     T(PW-M,PH-M,`Page ${i+1} of ${pages.length}`,{size:8,anchor:'end'});
   });
   return pages;
 }
 const buildPDF=(date,only)=>pdfBuild(reportPages(date,only),P.name);
-function buildCSV(kind,only){compute();return withFmt(P.units.csv,()=>csvRows(kind,only));}
-function csvRows(kind,only){
-  const q=v=>/[",\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v,gs=scopePks(only),d=v=>+v.toFixed(4);
-  const rows=kind==='coil'
-    ?[['Coil width (in)','Gauge','Color','Profiles','Panel length (ft)','Coil area (sf)','Weight (lb)','Coils','Length each (ft)','Weight each (lb)','Order length (ft)','Order area (sf)','Order weight (lb)'],
-      ...coilOrder(gs).map(r=>[d(r.width),r.gauge,r.color,r.profiles.join('; '),...[r.lf,r.sf,r.lb,r.n,r.each,r.eachLb,r.ordLf,r.ordSf,r.ordLb].map(v=>v==null?'':+v.toFixed(2))])]
+function buildCSV(kind,only){return csvRows(kind,scopePks(only,compute()),outputUnits(P.units,'csv'));}
+function csvRows(kind,gs,u){
+  const q=v=>/[",\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v,d=v=>+v.toFixed(4);
+  const rows=kind==='schedule'
+    ?[['Coil','Width (in)','Gauge','Color','Package','Profile','Mark','Qty','Length (in)','Coil length (ft)','Panels on coil (ft)','Remaining on coil (ft)','Status','Source'],
+      ...coilSchedule(coilOrder(gs)).map(x=>[x.coil,x.row.width,x.row.gauge,x.row.color,x.pk,x.profile,x.id,x.qty,x.len,d(x.length),d(x.used),d(x.remaining),x.row.status,x.source])]
+    :kind==='coil'
+    ?[['Coil width (in)','Gauge','Color','Profiles','Panel length (ft)','Coil area (sf)','Weight (lb)','Coils','Length each (ft)','Weight each (lb)','Order length (ft)','Order area (sf)','Order weight (lb)','Status','Partial rolls used'],
+      ...coilOrder(gs).map(r=>[d(r.width),r.gauge,r.color,r.profiles.join('; '),...[r.lf,r.sf,r.lb,r.n,r.each,r.eachLb,r.ordLf,r.ordSf,r.ordLb].map(v=>v==null?'':d(v)),r.status,r.partialCount])]
     :kind==='len'
-    ?[['Qty','Length','Length (in)','IDs','Profile','Color'],...production(gs).map(r=>[r.qty,fmtLen(r.len),d(r.len),r.ids,r.profile,r.color])]
+    ?[['Qty','Length','Length (in)','IDs','Profile','Color'],...production(gs).map(r=>[r.qty,fmtCut(r.len,u),d(r.len),r.ids,r.profile,r.color])]
     :[['ID','Qty','Package','Facet','Profile','Color','Length','Length (in)','Short side (in)','Angle bottom (deg)','Angle top (deg)','Lap top (in)','Lap bottom (in)','Splice','Rip width (in)'],
-      ...gs.flatMap(g=>g.facets.flatMap(f=>{const L=R.L.get(f.id);return byMark(L.pieces).map(({p,qty})=>[p.id,qty,g.pk.name,[f.mark,f.name].filter(Boolean).join(' '),L.e.profile.name,L.e.color,fmtLen(p.len),d(p.len),d(p.short),
+      ...gs.flatMap(g=>g.facets.flatMap(f=>{const L=g.layouts.get(f.id);return byMark(L.pieces).map(({p,qty})=>[p.id,qty,g.pk.name,[f.mark,f.name].filter(Boolean).join(' '),L.e.profile.name,L.e.color,fmtCut(p.len,u),d(p.len),d(p.short),
         p.angB==null?'':+p.angB.toFixed(2),p.angT==null?'':+p.angT.toFixed(2),p.lapTop||'',p.lapBot||'',p.splice?'REQUIRES SPLICE':'',p.rip==null?'':d(p.rip)]);}))];
+  const draft=incomplete(gs);
+  if(draft)rows.forEach((r,i)=>r.push(i?draft:'Draft status'));
   return rows.map(r=>r.map(q).join(',')).join('\r\n')+'\r\n';
 }
 
@@ -1374,7 +1626,7 @@ function renderTree(){
   let h=`<div class="tn pj"><span>${esc(P.name)}</span></div><div class="tn${on('project')}" data-act="sel" data-t="project"><span>Project settings</span></div><div class="tn${on('profiles')}" data-act="sel" data-t="profiles"><span>Profile library</span><i>${P.profiles.length}</i></div>`;
   for(const g of R.pk){
     h+=`<div class="tn pk${on('package',g.pk.id)}" data-act="sel" data-t="package" data-id="${esc(g.pk.id)}"><span>${esc(g.pk.name)}</span><i>${fmtArea(g.q.slope)}</i></div>`;
-    for(const f of g.facets)h+=`<div class="tn fc${on('facet',f.id)}" data-act="sel" data-t="facet" data-id="${esc(f.id)}"><b>${esc(f.mark)}</b><span>${esc(f.name||TEMPLATES[f.template][0].split(' (')[0])}</span>${bad.has(f.id)?'<u title="Has warnings">!</u>':''}<i>${R.L.get(f.id).q.count}</i></div>`;
+    for(const f of g.facets)h+=`<div class="tn fc${on('facet',f.id)}" data-act="sel" data-t="facet" data-id="${esc(f.id)}"><b>${esc(f.mark)}</b><span>${esc(f.name||TEMPLATES[f.template][0].split(' (')[0])}</span>${bad.has(f.id)?'<u title="Has warnings">!</u>':''}<i>${g.layouts.get(f.id).q.count}</i></div>`;
     h+=`<div class="tn fc add" data-act="addFacet" data-id="${esc(g.pk.id)}">+ Facet</div>`;
   }
   h+='<div class="tn pk add" data-act="addPackage">+ Package</div>';
@@ -1402,6 +1654,23 @@ const outScope=()=>P.packages.length>1&&P.packages.some(k=>k.id===S.out)?S.out:n
 // line saying what it is set to, so a closed section still answers "is this the usual?".
 // Which ones are open is how the pane is being used, not part of the project.
 const fold=(k,title,sum,x='')=>`<h2 class="fold${S.open[k]?'':' shut'}" data-act="fold" data-k="${k}"><button aria-expanded="${!!S.open[k]}">${S.open[k]?'▾':'▸'} ${title}</button><i>${S.open[k]?'':esc(sum)}</i>${x}</h2>`;
+function stockFields(){
+  const materials=new Map();
+  for(const L of R.L.values()){
+    const {profile,color}=L.e;
+    materials.set(coilKey(profile,color),[fmtU(profile.sheetW),profile.gauge,color,coilPsf(profile)!=null&&coilPsf(profile)+' lb/sf'].filter(Boolean).join(' · '));
+  }
+  if(!materials.size)return '';
+  let html='<details id="stockPanel"'+(S.stockOpen?' open':'')+'><summary>Supplier sizes and partial rolls</summary><p class="hint">Enter feet separated by commas. Leave sizes blank for custom lengths. List each partial roll once, in order. Only the whole project uses partials. Update this list after cutting.</p>';
+  let i=0;
+  for(const [key,label] of materials){
+    const stock=P.coil.stock.find(x=>x.key===key);
+    html+=`<p class="spec">${esc(label)}</p><div class="two">`;
+    for(const field of ['sizes','partials'])html+=fld(field==='sizes'?'Stock sizes, ft':'Partial rolls, ft',`stock.${i}.${field}`,'feetList',stock?.[field].join(', ')||'',`data-key="${esc(key)}"`);
+    html+='</div>';i++;
+  }
+  return html+'</details>';
+}
 function renderInputs(){
   const pk=curPk(),f=curF(),d=P.def;let h='';
   if(S.t==='setup'){
@@ -1416,11 +1685,11 @@ function renderInputs(){
     // One place that says what is going out and of which packages, so a file is never a guess.
     const gs=scopePks(outScope()),q=q0();for(const g of gs)addQ(q,g.q);
     const n=gs.reduce((a,g)=>a+ordered(g).count,0),lf=gs.reduce((a,g)=>a+ordered(g).lf,0),ws=R.warn.filter(w=>gs.some(g=>g.facets.some(x=>x.id===w.fid))).length;
-    h+=`<h2>Review and output</h2>`;
+    h+=`<h2>Review and output</h2>`+draftNotice(gs);
     if(P.packages.length>1)h+=sel('Include','s.out',{'':`Whole project, ${P.packages.length} packages`,...Object.fromEntries(P.packages.map(k=>[k.id,k.name+' only']))},outScope()||'','selnull');
-    h+=`<p class="hint">${n?`${n} panels to make, ${fmtRun(lf)}, ${fmtArea(q.slope)} of ${[...new Set(gs.flatMap(g=>g.facets.map(x=>x.kind)))].join(' and ')}, ${fmtPct(wasteOf(q).pct)} waste.`:'No panels yet.'} ${ws?`<button class="sb" data-act="tab" data-v="warn">${ws} warning${ws>1?'s':''}</button> to read first; they never block output.`:'No warnings.'}</p>`;
+    h+=`<p class="hint">${n?`${n} panels to make, ${fmtRun(lf)}, ${fmtArea(q.slope)} of ${[...new Set(gs.flatMap(g=>g.facets.map(x=>x.kind)))].join(' and ')}, ${fmtPct(wasteOf(q).pct)} waste.`:'No panels yet.'} ${ws?`<button class="sb" data-act="tab" data-v="warn">${ws} warning${ws>1?'s':''}</button> to review.`:'No warnings.'}</p>`;
     h+=`<div class="outs">`;
-    for(const [k,label,what] of [['pdf','PDF package','Cover, a sheet per facet, the production cut list, the coil order and quantities.'],['print','Print','The same sheets, through the browser\'s print dialog.'],['csvLoc','CSV by facet','One row per panel ID, in facet order: for marking and checking.'],['csvLen','CSV by length','One row per length, longest first: for the roll former.'],['csvCoil','CSV coil order','What to buy: each coil width, gauge and color.']])
+    for(const [k,label,what] of [['pdf','PDF package','Cover, a sheet per facet, the production cut list, the coil order and quantities.'],['print','Print','The same sheets, through the browser\'s print dialog.'],['csvLoc','CSV by facet','One row per panel ID, in facet order: for marking and checking.'],['csvLen','CSV by length','One row per length, longest first: for the roll former.'],['csvCoil','CSV coil order','Coil quantities, sizes and limit checks.'],['csvSchedule','CSV coil schedule','Panel marks and lengths assigned to each coil.']])
       h+=`<button class="sb" data-act="out" data-k="${k}">${label}</button><span>${what}</span>`;
     h+=`</div><p class="hint">How lengths read in these, and the sheet size, are <button class="sb" data-act="sel" data-t="project">project settings</button>.</p>`;
   }else if(S.t==='project'){
@@ -1430,7 +1699,10 @@ function renderInputs(){
     h+=`<p class="hint">Any field takes any format whatever is chosen here: <code>10'-6 1/2"</code>, <code>10.5 ft</code>, <code>3.2 m</code>, <code>=96+24</code>.</p>`;
     h+=`<h2>Reports</h2><div class="two">${sel('PDF and print lengths','u.pdf',{'':'Same as the screen',...FMTS},P.units.pdf,'selnull')}${sel('CSV lengths','u.csv',{'':'Same as the screen',...FMTS},P.units.csv,'selnull')}</div><p class="hint">CSV files always carry decimal inches as well.</p>`;
     h+=`<h2>Coil order</h2><div class="three">${fld('Max coil length, ft','c.maxFt','numopt',P.coil.maxFt??'',lim(1,1e6)+' placeholder="no limit"')}${fld('Max coil weight, lb','c.maxLb','numopt',P.coil.maxLb??'',lim(1,1e7)+' placeholder="no limit"')}${fld('Extra per coil, %','c.extra','num',P.coil.extra,lim(0,1000))}</div>`;
-    h+=`<p class="hint">The cut list's Coil order view splits each coil to stay under both limits. Weight comes from the profile's gauge.</p>`;
+    S.stockOpen=$('#stockPanel')?.open??S.stockOpen;
+    h+=fld('Setup and tail scrap per coil, ft','c.setupFt','num',P.coil.setupFt,lim(0,1e6));
+    h+=`<p class="hint">Each coil includes the fixed scrap plus the percentage of panel length. Coil order shows limit checks and the cut schedule.</p>`;
+    h+=stockFields();
     h+=`<h2>Panel IDs</h2>${fld('Longest ID the roll former can mark','p.idMax','int',P.idMax,'inputmode="numeric" '+lim(4,40))}<p class="hint">IDs read facet-panel, e.g. R2-07. Identical panels in a facet share one. Anything longer than this is flagged.</p>`;
     const prof=P.profiles.find(x=>x.id===d.profileId)||P.profiles[0],kinds=new Set(P.facets.map(x=>x.kind));
     h+=`<h2>Defaults for every facet</h2>${profSel('Profile','d.profileId',d.profileId)}`;
@@ -1530,6 +1802,7 @@ function badFields(L){
   const f=L.f,out=new Set(),n=L.pts.length,xy=f.template==='custom'&&f.custom==='xy',walk=f.template==='custom'&&f.custom==='walk';
   if(L.bad.cross)for(const k of ['m.','pt.','wk.'])out.add(k);
   if(L.bad.gap)out.add('wk.');
+  for(const i of L.bad.offset||[])out.add(`e.${i}.allow`);
   for(const i of L.bad.open)out.add(`op.${i}.`);
   for(const i of L.bad.short){
     const e=L.edges[i],level=Math.abs(e.uy)<0.01;
@@ -1543,24 +1816,25 @@ function badFields(L){
 function markBad(){
   const f=curF(),L=f&&R.L.get(f.id),pre=L?badFields(L):[],msg=$('#shapeMsg');
   for(const el of $('#inputs').querySelectorAll('[data-b]'))if(el.classList&&/^(m|pt|wk|op)\./.test(el.dataset.b))el.classList.toggle('bad',pre.some(k=>el.dataset.b.startsWith(k)));
-  if(msg)msg.textContent=L?L.warn.filter(w=>/crosses itself|does not close|shorter than one inch/.test(w)).join(' '):'';
+  if(msg)msg.textContent=L?L.issues.filter(x=>['cross','gap','shortEdge','offset'].includes(x.code)).map(x=>x.message).join(' '):'';
 }
 
 // ---- preview ------------------------------------------------------------------------
 let lastTx=null,typingPop=false;
 function renderMain(keepTx){
   const f=curF(),L=f&&R.L.get(f.id),tab=S.tab;
-  for(const b of ['layout','cut','qty','warn'])$(`#tabs [data-tab="${b}"]`).className=b===tab?'on':'';
+  for(const b of ['layout','compare','cut','qty','warn'])$(`#tabs [data-tab="${b}"]`).className=b===tab?'on':'';
   $('#tabs [data-tab="warn"]').innerHTML='Warnings'+(R.warn.length?`<u>${R.warn.length}</u>`:'');
   $('#stage').hidden=tab!=='layout';$('#pane').hidden=tab==='layout';
   $('#stage').style.display=tab==='layout'?'':'none';
   $('#edgePop').hidden=true;
-  if(tab!=='layout'){$('#info').innerHTML='';$('#pane').innerHTML=tab==='cut'?cutHTML():tab==='qty'?qtyHTML():warnHTML();return;}
+  if(tab!=='layout'){$('#info').innerHTML='';$('#pane').innerHTML=tab==='compare'?comparisonHTML(L):tab==='cut'?cutHTML():tab==='qty'?qtyHTML():warnHTML();return;}
   const st=$('#stage'),w=st.clientWidth||900,h=st.clientHeight||600;
   if(!L){$('#info').innerHTML='Add a facet to start.';$('#cv').innerHTML='';return;}
   const q=L.q,plan=facetPlan(L,w,h,{tx:keepTx}),nw=L.warn.length;
   lastTx=plan.tx;
   $('#info').innerHTML=`<b>${esc(f.mark)}</b>${f.name?' '+esc(f.name):''} · ${esc(L.e.profile.name)} · ${q.strips} strips, ${q.count} pieces · ${fmtRun(q.lf)} · ${f.kind} <b>${fmtArea(q.slope)}</b> · coverage <b>${fmtArea(q.cover)}</b> · waste <b>${fmtPct(wasteOf(q).pct)}</b>${nw?` · <a data-tab="warn" style="color:var(--warn);cursor:pointer">${nw} warning${nw>1?'s':''}</a>`:''}`;
+  if(L.errors.length)$('#info').innerHTML=`<b>${esc(f.mark)}</b> · Excluded from totals. ${esc(L.errors[0])} <a data-tab="warn" style="color:var(--warn);cursor:pointer">Review errors</a>`;
   let hs='';
   if(plan.tx){
     const {s,ox,oy,xmin,ymax}=plan.tx,X=x=>ox+(x-xmin)*s,Y=y=>oy+(ymax-y)*s;
@@ -1590,15 +1864,46 @@ function renderMain(keepTx){
     pop.style.left=Math.max(6,Math.min(w-220,S.edgeXY[0]))+'px';pop.style.top=Math.max(6,Math.min(h-180,S.edgeXY[1]))+'px';pop.hidden=false;
   }
 }
+// Keep comparison results out of the document and invalidate them on any
+// change that replaces the selected layout, including live preview and undo.
+let comparison=null,priority='lf';
+function comparisonHTML(L){
+  if(!L)return '<p class="spec">Select a facet to compare.</p>';
+  const title=`<h3>Compare layouts · ${esc(L.f.mark)}</h3>`;
+  if(L.errors.length)return title+draftNotice(R.pk);
+  if(comparison?.layout!==L)return title+`<p class="spec">Try different starts, offsets, balanced edges and splits. Panel direction and lap placement stay fixed.</p><button class="sb" data-act="compare">Compare layouts</button>`;
+  const {current,rows}=comparison;
+  const ranked=rankedLayouts(rows,priority);
+  const controls=Object.entries(PRIORITIES).map(([key,label])=>`<button class="${key===priority?'on':''}" data-act="rank" data-v="${key}">${label}</button>`).join('');
+  const line=(r,i)=>{
+    const delta=current.lf-r.lf;
+    return `<tr class="${i<0?'current':''}"><td>${i<0?'Current':`<button class="sb" data-act="applyLayout" data-i="${i}">Apply</button>`}</td>
+      <td>${STARTS[r.start]}</td><td>${r.balance?'Balanced':r.offset?esc(fmtU(r.offset)):'–'}</td><td>${{max:'Remainder at top',equal:'Equal',eave:'Remainder at eave'}[r.split]}</td>
+      <td class="r">${r.count}</td><td class="r">${fmtRun(r.lf)}</td><td class="r">${Math.abs(delta)<0.0001?'–':(delta>0?'+':'−')+fmtRun(Math.abs(delta))}</td>
+      <td class="r">${fmtPct(r.waste)}</td><td class="r">${r.joints}</td><td class="r">${esc(fmtU(r.rip))}</td></tr>`;
+  };
+  return title+`<p class="spec">Rank the alternatives by a priority. Savings compare panel lengths before spares. Joints include every split. Apply changes this facet and can be undone.</p>
+    <div class="seg">${controls}</div><div class="compare"><table class="t"><tr><th>Layout</th><th>Start</th><th>Offset</th><th>Split</th><th>Pieces</th><th>Length</th><th>Saved</th><th>Waste</th><th>Joints</th><th>Min width</th></tr>
+    ${line(current,-1)}${ranked.map(line).join('')}</table></div><p class="spec">${rows.length} alternatives meet the checked limits. The search samples quarter-panel offsets and keeps your wind and profile settings.</p>`;
+}
+function draftNotice(gs){
+  const msg=incomplete(gs);
+  return msg?`<p class="spec" style="color:var(--warn)"><b>${esc(msg)}</b> <button class="sb" data-act="tab" data-v="warn">Review errors</button></p>`:'';
+}
 function cutHTML(){
   const views={loc:'By facet',len:'By length (production)',sum:'Summary',coil:'Coil order'};
   let h=`<div class="seg">${Object.entries(views).map(([k,l])=>`<button data-act="cutView" data-v="${k}" class="${S.cut===k?'on':''}">${l}</button>`).join('')}</div>`;
+  h+=draftNotice(R.pk);
   if(S.cut==='coil'){
     const tbl=(name,rows)=>`<h3>${esc(name)}</h3><table class="t"><tr>${COIL_COLS.map((c,i)=>`<th${i>3?' class="r"':''}>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${coilCells(r).map((c,i)=>`<td class="${i>3?'r':i?'':'id'}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
     const all=coilOrder(R.pk);
     if(!all.length)return h+'<p class="spec">No pieces yet.</p>';
     if(R.pk.length>1)h+=tbl('All packages',all);
-    for(const g of R.pk)if(g.q.count)h+=tbl(g.pk.name,coilOrder([g]));
+    for(const g of R.pk)if(g.q.count)h+=tbl(g.pk.name,R.pk.length===1?all:coilOrder([g]));
+    h+=`<details><summary>Cut schedule for the whole project</summary>
+      <p class="spec">Each coil number identifies a material and a roll. Remaining length excludes setup and percentage allowances. Export a package schedule from Review and output.</p>
+      <table class="t"><tr>${['Coil','Source','Roll length','Width','Gauge','Color','Package','Profile','Mark','Qty','Cut','Remaining','Status'].map(v=>`<th>${v}</th>`).join('')}</tr>
+      ${coilSchedule(all).map(x=>`<tr>${[x.coil,x.source,fmtFt(x.length),fmtU(x.row.width),x.row.gauge,x.row.color,x.pk,x.profile,x.id,x.qty,fmtCut(x.len),fmtRun(x.remaining),x.row.status].map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></details>`;
     return h+`<p class="spec" style="margin-top:18px">${coilNotes(all).map(esc).join('<br>')}<br>Limits and the extra per coil are <button class="sb" data-act="sel" data-t="project">project settings</button>.</p>`;
   }
   for(const g of R.pk){
@@ -1606,11 +1911,11 @@ function cutHTML(){
     if(!piecesOf(g).length){h+='<p class="spec">No pieces yet.</p>';continue;}
     if(S.cut==='loc'){
       h+=`<table class="t"><tr><th>ID</th><th class="r">Qty</th><th>Facet</th><th class="r">Length</th><th class="r">Short side</th><th class="r">Angle</th><th class="r">Lap top / bottom</th><th>Splice</th><th class="r">Rip width</th></tr>`;
-      for(const f of g.facets)for(const {p,qty} of byMark(R.L.get(f.id).pieces))h+=`<tr><td class="id">${esc(p.id)}</td><td class="r">${qty}</td><td>${esc([f.mark,f.name].filter(Boolean).join(' '))}</td><td class="r">${fmtLen(p.len)}</td><td class="r">${p.square?'':fmtLen(p.short)}</td><td class="r">${angleText(p)}</td><td class="r">${lapText(p)}</td><td class="spl">${p.splice?'REQUIRES SPLICE':''}</td><td class="r">${p.rip!=null?fmtLen(p.rip):''}</td></tr>`;
+      for(const f of g.facets)for(const {p,qty} of byMark(g.layouts.get(f.id).pieces))h+=`<tr><td class="id">${esc(p.id)}</td><td class="r">${qty}</td><td>${esc([f.mark,f.name].filter(Boolean).join(' '))}</td><td class="r">${fmtCut(p.len)}</td><td class="r">${p.square?'':fmtLen(p.short)}</td><td class="r">${angleText(p)}</td><td class="r">${lapText(p)}</td><td class="spl">${p.splice?'REQUIRES SPLICE':''}</td><td class="r">${p.rip!=null?fmtLen(p.rip):''}</td></tr>`;
       h+='</table>';
     }else if(S.cut==='len'){
       h+=`<table class="t"><tr><th class="r">Qty</th><th class="r">Length</th><th>Mark with ID</th><th>Profile</th><th>Color</th></tr>`;
-      for(const r of production([g]))h+=`<tr><td class="r">${r.qty}</td><td class="r">${fmtLen(r.len)}</td><td class="mk">${esc(r.ids)}</td><td>${esc(r.profile)}</td><td>${esc(r.color)}</td></tr>`;
+      for(const r of production([g]))h+=`<tr><td class="r">${r.qty}</td><td class="r">${fmtCut(r.len)}</td><td class="mk">${esc(r.ids)}</td><td>${esc(r.profile)}</td><td>${esc(r.color)}</td></tr>`;
       h+=`<tr class="tot"><td class="r">${ordered(g).count}</td><td class="r">${fmtRun(ordered(g).lf)}</td><td></td><td></td><td></td></tr></table>`;
     }else{
       h+=`<table class="t"><tr><th>Profile</th><th>Color</th><th class="r">Pieces</th><th class="r">Linear length</th><th class="r">Coverage area</th><th class="r">Gross area</th></tr>`;
@@ -1623,10 +1928,13 @@ function cutHTML(){
 function qtyHTML(){
   const kp=q=>{const w=wasteOf(q);return `<div class="kpis"><div class="kpi"><span>Roof area, slope</span><b>${fmtArea(q.slope)}</b>${q.planKnown?`<i>plan ${fmtArea(q.plan)}</i>`:''}</div><div class="kpi"><span>Coverage area</span><b>${fmtArea(q.cover)}</b><i>gross ${fmtArea(q.gross)}</i></div><div class="kpi"><span>Waste</span><b>${fmtPct(w.pct)}</b><i>${fmtArea(w.sf)}</i></div><div class="kpi"><span>Pieces</span><b>${q.count}</b><i>${fmtRun(q.lf)}</i></div></div>`;};
   const row=(a,q,cls='')=>{const w=wasteOf(q);return `<tr class="${cls}"><td class="id">${esc(a)}</td><td class="r">${fmtArea(q.slope)}</td><td class="r">${q.planKnown?fmtArea(q.plan):'–'}</td><td class="r">${fmtArea(q.cover)}</td><td class="r">${fmtArea(q.gross)}</td><td class="r">${fmtArea(w.sf)}</td><td class="r">${fmtPct(w.pct)}</td>${WASTE.map(([k])=>`<td class="r">${fmtArea(q[k])}</td>`).join('')}</tr>`;};
-  let h=`<h3>${esc(P.name)}</h3>`+(R.pk.length>1?kp(R.total):'');
+  let h=draftNotice(R.pk)+`<h3>${esc(P.name)}</h3>`+(R.pk.length>1?kp(R.total):'');
   for(const g of R.pk){
     h+=`<h3>${esc(g.pk.name)}</h3>${kp(g.q)}<table class="t"><tr><th>Facet</th><th class="r">Roof, slope</th><th class="r">Roof, plan</th><th class="r">Coverage</th><th class="r">Gross</th><th class="r">Waste</th><th class="r">%</th>${WASTE.map(([,l])=>`<th class="r">${l}</th>`).join('')}</tr>`;
-    for(const f of g.facets)h+=row([f.mark,f.name].filter(Boolean).join(' '),R.L.get(f.id).q);
+    for(const f of g.facets){
+      const L=g.layouts.get(f.id);
+      h+=L.errors.length?`<tr><td class="id">${esc(f.mark)}</td><td colspan="11">Excluded from totals</td></tr>`:row([f.mark,f.name].filter(Boolean).join(' '),L.q);
+    }
     h+=row('Package total',g.q,'tot')+'</table>';
     const tr=Object.keys(g.q.trim).filter(k=>g.q.trim[k]>0.01);
     if(tr.length)h+=`<h4>Trim, linear length by edge type</h4><p class="spec">${tr.map(k=>`${EDGE[k]} ${fmtRun(g.q.trim[k])}`).join(' · ')}<br>Each facet is counted on its own, so a ridge, hip or valley shared by two facets is in here twice.</p>`;
@@ -1636,21 +1944,28 @@ function qtyHTML(){
 }
 function warnHTML(){
   if(!R.warn.length)return '<p class="spec">Nothing to flag.</p>';
-  return `<ul class="wl">${R.warn.map(w=>`<li><a data-act="sel" data-t="facet" data-id="${esc(w.fid)}" data-go="layout">${esc(w.mark)}</a><span>${esc(w.m)}</span></li>`).join('')}</ul><p class="spec" style="margin-top:14px">Warnings never block output. Click a facet ID to go to it.</p>`;
+  return `<ul class="wl">${R.warn.map(w=>`<li><a data-act="sel" data-t="facet" data-id="${esc(w.fid)}" data-go="layout">${esc(w.mark)}</a><span><b>${w.level}</b> · ${esc(w.m)}</span></li>`).join('')}</ul><p class="spec" style="margin-top:14px">Errors exclude a facet from totals and mark the output as a draft. Click a facet ID to go to it.</p>`;
 }
 function renderFoot(){
   const q=R.total;
-  $('#foot').innerHTML=`<span><b>${esc(P.name)}</b></span><span>${P.facets.length} facets in ${P.packages.length} package${P.packages.length>1?'s':''}</span><span>Roof <b>${fmtArea(q.slope)}</b></span><span>Coverage <b>${fmtArea(q.cover)}</b></span><span>Waste <b>${fmtPct(wasteOf(q).pct)}</b></span><span>${q.count} pieces, ${fmtRun(q.lf)}</span>`;
+  $('#foot').innerHTML=`${incomplete(R.pk)?'<span style="color:var(--warn)">Incomplete order</span>':''}<span><b>${esc(P.name)}</b></span><span>${P.facets.length} facets in ${P.packages.length} package${P.packages.length>1?'s':''}</span><span>Roof <b>${fmtArea(q.slope)}</b></span><span>Coverage <b>${fmtArea(q.cover)}</b></span><span>Waste <b>${fmtPct(wasteOf(q).pct)}</b></span><span>${q.count} pieces, ${fmtRun(q.lf)}</span>`;
 }
 
 // ---- state changes ----------------------------------------------------------------------
 let undo=[],redo=[],last='',asT;
-function autosave(){clearTimeout(asT);asT=setTimeout(()=>{try{localStorage.setItem('panels.autosave',ser());}catch(e){}},400);}
+// The editor may already be previewing the next keystroke when this timer fires.
+function saveCommitted(){
+  try{if(last)localStorage.setItem('panels.autosave',last);}
+  catch(e){toast('Browser autosave failed. Save a project file to keep your changes.');}
+}
+function autosave(){clearTimeout(asT);asT=setTimeout(saveCommitted,400);}
 function refresh(){
+  if(previewFrame){cancelAnimationFrame(previewFrame);previewFrame=0;}
   if(!P.packages.some(k=>k.id===S.pk))S.pk=P.packages[0].id;
   if(!curF()||pkgOf(curF()).id!==S.pk)S.f=curPk().facetIds[0]||null;
   if(S.t==='facet'&&!curF())S.t='package';
   owed=false;compute();
+  if(comparison?.layout!==R.L.get(S.f))comparison=null;
   // Rebuilding a pane drops the caret, so it goes back into the field it was in, in whichever of
   // the pane and the edge popup that was. A field that reads the same keeps its selection too.
   const a=document.activeElement,key=a&&a.dataset&&a.dataset.b,box=key&&a.closest&&a.closest('#edgePop')?'#edgePop':'#inputs',top=$('#inputs').scrollTop;
@@ -1678,8 +1993,9 @@ function changed(){commit();refresh();}
 // check out field by field and still be one the layout cannot draw, and finding that out
 // after the swap would leave neither project on the screen.
 function loadProject(raw,t){
-  const was=P;P=checkProject(raw);
-  try{compute();}catch(e){P=was;if(was)compute();throw new Error('That project could not be laid out, so it was not opened.');}
+  const candidate=checkProject(raw);
+  try{analyzeProject(candidate,layoutCache);}catch(e){throw new Error('That project could not be laid out, so it was not opened.');}
+  P=candidate;
   S.pk=P.packages[0].id;S.f=null;S.t=t||(P.facets.length?'facet':'package');S.edge=null;undo=[];redo=[];last=ser();refresh();autosave();
 }
 function step(from,to){if(!from.length)return;to.push(last);last=from.pop();P=JSON.parse(last);refresh();autosave();}
@@ -1741,6 +2057,16 @@ function toWalk(pts){
 // the selection moved, or nothing when the project changed.
 function applyField(el){
   const b=el.dataset.b,t=el.dataset.t,raw=el.value,blank=!String(raw??'').trim();let v=raw;
+  if(t==='feetList'){
+    const key=el.dataset.key,field=b.split('.')[2];
+    const values=blank?[]:String(raw).split(',').map(x=>Number(x.trim()));
+    if(values.length>100||!values.every(validFeet))return 'Enter up to 100 positive lengths in feet, each at most 1,000,000, separated by commas.';
+    const list=P.coil.stock,row=list.find(x=>x.key===key)||{key,sizes:[],partials:[]};
+    row[field]=values;
+    P.coil.stock=list.filter(x=>x.key!==key);
+    if(row.sizes.length||row.partials.length)P.coil.stock.push(row);
+    return;
+  }
   if(t==='chk')v=el.checked;
   // parseFloat would take the 12 off the front of `12 ft` and say nothing about the rest.
   else if(t==='num'||t==='int'||t==='float'||t==='numopt'){
@@ -1802,7 +2128,19 @@ function onType(e){
     em.className=r?'bad':'';
     em.textContent=!String(el.value).trim()?'':r?'?':t==='pitch'?fmtPitch(v):fmtLen(v)+(fm==='frac'||fm==='dec'?' in':fm==='mm'?' mm':'');
   }
-  if(!r){compute();typingPop=!!(el.closest&&el.closest('#edgePop'));renderMain();typingPop=false;renderFoot();markBad();}
+  if(!r)previewSoon(el);
+}
+// Coalesce rapid input. A later commit or navigation supersedes the preview.
+let previewFrame=0;
+function previewSoon(el){
+  const draw=()=>{
+    previewFrame=0;compute();
+    typingPop=!!(el.closest&&el.closest('#edgePop'));
+    try{renderMain();}finally{typingPop=false;}
+    renderFoot();markBad();
+  };
+  if(typeof requestAnimationFrame==='undefined')draw();
+  else if(!previewFrame)previewFrame=requestAnimationFrame(draw);
 }
 function onCommit(e){
   const el=e.target;if(!el.dataset||!el.dataset.b)return;
@@ -1880,6 +2218,21 @@ const ACT={
   expProfiles(){download(fileBase()+'-profiles.json',JSON.stringify({app:'zbcad-panel-profiles',v:1,profiles:P.profiles},null,1),'application/json');return false;},
   impProfiles(){$('#libIn').click();return false;},
   pkgPdf(){CMD.pdf(curPk().id);return false;},
+  compare(){
+    const layout=R.L.get(S.f);
+    if(layout)comparison={layout,...compareLayouts(layout)};
+    renderMain();return false;
+  },
+  rank(el){priority=el.dataset.v;renderMain();return false;},
+  applyLayout(el){
+    const f=curF();
+    if(!f||!comparison||comparison.layout!==compute().L.get(f.id))return false;
+    const r=rankedLayouts(comparison.rows,priority)[+el.dataset.i];
+    if(!r)return false;
+    Object.assign(f.layout,{start:r.start,balance:r.balance,offset:r.offset});
+    if(r.split===P.def.split)delete f.ov.split;else f.ov.split=r.split;
+    comparison=null;S.tab='layout';S.edge=null;
+  },
   cutView(el){S.cut=el.dataset.v;renderMain();return false;},
   closeEdge(){S.edge=null;renderMain();return false;},
 };
@@ -1948,6 +2301,11 @@ function startProject(){const p=newProject();newFacet(p,p.packages[0]);loadProje
 const untouched=()=>S.t==='setup'&&!undo.length;
 // A file for one package carries the package's name, so two downloads never overwrite each other.
 const outBase=only=>fileBase()+(only?'-'+P.packages.find(k=>k.id===only).name.replace(/[^\w.-]+/g,'-'):'');
+function exportCSV(kind,suffix,only){
+  const gs=scopePks(only,compute()),draft=incomplete(gs);
+  if(draft&&!confirm(draft+' Export the remaining pieces as a draft?'))return;
+  download(outBase(only)+(draft?'-DRAFT':'')+suffix+'.csv',csvRows(kind,gs,outputUnits(P.units,'csv')),'text/csv');
+}
 const CMD={
   new(){if(!untouched()&&P.facets.length&&!confirm('Start a new project? Save first if you want to keep this one.'))return;startProject();},
   sample(){if(!untouched()&&P.facets.length&&!confirm('Replace this project with the sample roof?'))return;loadProject(sampleProject());},
@@ -1957,12 +2315,13 @@ const CMD={
   pdf(only){
     compute();
     if(!scopePks(only).some(g=>g.q.count)){toast('There are no panels to put in a PDF yet.');return;}
-    download(outBase(only)+'.pdf',buildPDF(today(),only),'application/pdf');
+    download(outBase(only)+(incomplete(scopePks(only))?'-DRAFT':'')+'.pdf',buildPDF(today(),only),'application/pdf');
   },
   print(only){fillPrint(today(),only);setTimeout(()=>window.print(),50);},
-  csvLoc(only){download(outBase(only)+'-cut-list-by-facet.csv',buildCSV('loc',only),'text/csv');},
-  csvLen(only){download(outBase(only)+'-cut-list-by-length.csv',buildCSV('len',only),'text/csv');},
-  csvCoil(only){download(outBase(only)+'-coil-order.csv',buildCSV('coil',only),'text/csv');},
+  csvLoc(only){exportCSV('loc','-cut-list-by-facet',only);},
+  csvLen(only){exportCSV('len','-cut-list-by-length',only);},
+  csvSchedule(only){exportCSV('schedule','-coil-schedule',only);},
+  csvCoil(only){exportCSV('coil','-coil-order',only);},
   output(){S.t='output';S.edge=null;if(document.body.dataset)document.body.dataset.pane='inputs';refresh();},
   help(){$('#dlgHelp').showModal();},
 };
@@ -2005,7 +2364,7 @@ window.addEventListener('resize',()=>{
   const a=document.activeElement;typingPop=!!(a&&a.closest&&a.closest('#edgePop'));renderMain();typingPop=false;
 });
 window.addEventListener('afterprint',()=>{$('#print').innerHTML='';});
-window.addEventListener('beforeunload',()=>{try{localStorage.setItem('panels.autosave',ser());}catch(e){}});
+window.addEventListener('beforeunload',saveCommitted);
 
 // ---- boot ----------------------------------------------------------------------------------
 (()=>{
