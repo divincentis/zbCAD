@@ -165,6 +165,13 @@ const house = () => app.make({}, [rect(480, 168, 6), rect(480, 168, 6), wall(480
 
 // ===== the drawing =====
 {
+  // A point on the side toward the viewer, before and after a drag; screen y is up here.
+  const follows = (dx, dy) => [0, 30, 135, 310].every(az => {
+    const a = az * Math.PI / 180, p = [-100 * Math.sin(a), -100 * Math.cos(a), 0], to = ev('orbit')(az, 35, dx, dy);
+    const was = ev('roofView')(az, 35).see(p), now = ev('roofView')(to.az, to.el).see(p);
+    return dx ? Math.sign(now[0] - was[0]) === Math.sign(dx) : Math.sign(now[1] - was[1]) === -Math.sign(dy);
+  });
+  t.ok(follows(40, 0) && follows(-40, 0) && follows(0, 40) && follows(0, -40), 'dragging the 3D view carries the near side along with the finger');
   const inside = ev('inPoly'), normal = (s, at) => { const q = ev('rot')([0, -s.s], at.a); return [q[0], q[1], s.c]; };
   // Wherever two facets cover the same spot on the screen, the nearer must be drawn later.
   const wrong = () => {
