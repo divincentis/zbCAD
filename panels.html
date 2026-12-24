@@ -104,6 +104,17 @@ table.mini .n{color:var(--muted);white-space:nowrap;width:1%}
 .hm:hover{opacity:.9}
 .eh{stroke:transparent;stroke-width:14;cursor:pointer}
 .eh:hover,.eh.on{stroke:var(--accent);stroke-opacity:.3}
+.eh.like{stroke:var(--accent);stroke-opacity:.18}
+.rf{fill:transparent;cursor:pointer}
+.rf:hover{fill:var(--accent);fill-opacity:.07}
+#cv.orbit,#cv.orbit .rf{cursor:grab}
+#info .rbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+#info .seg{margin:0}
+#info .seg button{padding:3px 12px}
+#info .fit{margin-top:4px}
+#info .fit summary{cursor:pointer;color:var(--warn);font-weight:600}
+#info .fit ul{max-height:112px;overflow:auto}
+#info .fit li{padding:3px 0}
 #edgePop{position:absolute;z-index:5;width:210px;background:var(--panel);border:1px solid var(--rule2);border-radius:8px;padding:10px 12px 4px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
 #edgePop b{display:flex;justify-content:space-between;margin-bottom:8px}
 #pane{flex:1;overflow:auto;padding:14px 18px 40px}
@@ -200,6 +211,7 @@ menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;f
   <div id="mainc">
     <div class="tabs" id="tabs">
       <button data-tab="layout">Layout</button>
+      <button data-tab="roof">Roof</button>
       <button data-tab="compare">Compare</button>
       <button data-tab="cut">Cut list</button>
       <button data-tab="qty">Quantities</button>
@@ -222,11 +234,14 @@ menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;f
   <div class="help">
     <p class="about">Lays out metal roof and wall panels from field dimensions. Every panel is numbered on a layout drawing, and the cut list is ready for the roll former, by location and by length. Long runs are split with laps, and splices are flagged. Area and waste are broken down by cause, and the whole job comes out as one vector PDF package, with CSV files as well.</p>
     <h4>Getting started</h4>
-    <p><b>Sample</b> loads a hip roof to look around in, and <b>New</b> starts an empty project. The project tree on the left holds the packages and their facets; select a facet to enter it. The tabs over the drawing show that facet's <b>Layout</b>, <b>Compare</b>, <b>Cut list</b>, <b>Quantities</b> and <b>Warnings</b>. On a phone, <b>Project</b>, <b>Inputs</b> and <b>Preview</b> switch between the three panes.</p>
+    <p><b>Sample</b> loads a hip roof to look around in, and <b>New</b> starts an empty project. The project tree on the left holds the packages and their facets; select a facet to enter it. The tabs over the drawing show that facet's <b>Layout</b>, the whole <b>Roof</b>, <b>Compare</b>, <b>Cut list</b>, <b>Quantities</b> and <b>Warnings</b>. On a phone, <b>Project</b>, <b>Inputs</b> and <b>Preview</b> switch between the three panes.</p>
     <h4>Entering facets</h4>
     <p><b>Enter each facet from field dimensions.</b> A facet is one flat face of roof or wall, seen from in front with the eave or base at the bottom. Pick a template and type its sizes; the preview follows every keystroke. <b>Slope</b> mode takes dimensions as taped on the roof. <b>Plan + pitch</b> takes horizontal dimensions and stretches everything square to the eave by the slope factor.</p>
     <p><b>Lengths</b> can be typed any way: <code>126</code>, <code>126 1/2</code>, <code>10'-6 1/2"</code>, <code>10.5 ft</code>, <code>3.2 m</code>, or a sum like <code>=96+24</code>. What a bare number means, and how lengths and areas are shown, are project settings. Pitch takes <code>6:12</code>, <code>26.6 deg</code> or <code>50%</code>.</p>
     <p><b>Edges</b> are typed from the shape and can be changed by clicking the edge on the drawing. A length typed there sets the dimension that edge belongs to; on a hip or a rake it solves the height and leaves the lengths along the eave alone. Each type takes its allowance from the project defaults, and any one edge can override it. Eave, valley and wall-base allowances push the panel past the line; ridge, headwall, hip and top allowances cut it back; rake, sidewall, jamb and corner allowances pull the layout in from the edge, which changes the edge rip and not the length. The sides of an opening are typed the same way: on a roof the bottom is a headwall, the top an eave and the sides sidewalls; on a wall the sill is a top, the head a base and the sides jambs. A side drawn hard against the outline follows the outline. The dashed line on the drawing is where the metal ends.</p>
+    <h4>The whole roof</h4>
+    <p><b>Roof</b> puts the facets together. Click an edge and then the edge it meets, or on the plan drag a facet onto that edge, and the two are stitched: the ridge to the ridge, a hip to a hip, a wall's top to the eave over it. <b>Auto-stitch</b> joins the facets whose edges match in type, length and rise; check what it chose. Each facet needs its pitch, since that is what sets how it sits. <b>3D</b> shows the same roof standing up; drag to turn it.</p>
+    <p>Change a dimension and the roof follows. Where two edges should meet and do not, the tab says by how much, which is a check on the field measurements. A facet's <b>On the roof</b> section lines up edges of different lengths, slides one along the other, sets the corner between two walls, and unstitches. A stitched roof adds a plan with every panel ID that fits, a 3D view, and trim with each shared edge counted once to the PDF.</p>
     <h4>Panels and waste</h4>
     <p><b>Compare</b> tries different starts, edge balances, offsets and split rules on the selected facet. It keeps your panel direction and lap placement. Choose a priority and apply a row to see the drawing. Undo restores the previous layout.</p>
     <p><b>Panel IDs</b> read <code>R2-07</code>: facet R2, its seventh different panel counting from the start edge. Panels in a facet that can be swapped for one another share an ID, and the cut list gives how many to make: same length, same rip, same end cuts and laps. A mirror-image cut is a different panel.</p>
@@ -364,7 +379,7 @@ const SPLITS={max:'Max length + remainder at top',equal:'Equal pieces',eave:'Rem
 const LAPMODES={aligned:'Aligned across the facet',stagger:'Staggered on alternate strips',purlin:'Snap to purlins'};
 
 // ---- document -------------------------------------------------------------------
-let P,S={open:{},t:'facet',pk:null,f:null,prof:null,tab:'layout',cut:'loc',edge:null,edgeXY:[0,0]};
+let P,S={open:{},t:'facet',pk:null,f:null,prof:null,tab:'layout',cut:'loc',edge:null,edgeXY:[0,0],roof3d:false,az:30,el:35,pick:null};
 function mkProfile(id,name,type,cover,sheetW,rib,minSlope){
   return {id,name,mfr:'Generic starter, verify with manufacturer',gauge:'24 ga',color:'',type,cover,sheetW,rib,psf:null,maxLen:480,minLen:12,lap:6,hand:'either',minSlope};
 }
@@ -407,7 +422,7 @@ const newLayout=()=>({dir:'eave',dirEdge:0,angle:0,start:'left',offset:0,balance
 function newFacet(p,pk,o={}){
   const kind=o.kind||'roof';
   const f=Object.assign({id:'f'+p.seq++,mark:nextMark(p,kind),name:'',kind,inputMode:'slope',pitch:null,template:'rect',params:newParams(),
-    custom:'xy',pts:[],walk:[],walk0:0,edges:[],openings:[],ov:{},north:null,layout:newLayout()},o);
+    custom:'xy',pts:[],walk:[],walk0:0,edges:[],openings:[],ov:{},north:null,join:null,turn:0,layout:newLayout()},o);
   p.facets.push(f);pk.facetIds.push(f.id);
   return f;
 }
@@ -415,8 +430,9 @@ function newFacet(p,pk,o={}){
 // and each facet starts where its hip corners come out longer than the profile's minimum.
 function sampleProject(){
   const p=newProject();p.name='Sample: 40 x 28 hip roof';
-  for(const [name,template,w] of [['Front','trap',480],['Back','trap',480],['Left hip','tri',336],['Right hip','tri',336]])
-    newFacet(p,p.packages[0],{name,template,pitch:9,layout:{...newLayout(),start:template==='tri'?'center-panel':'center-seam'},params:{...newParams(),w,top:144,h:210}});
+  // Its four facets come stitched: the back along the ridge, and an end on each of the front's hips.
+  for(const [name,template,w,own,edge] of [['Front','trap',480],['Back','trap',480,2,2],['Left hip','tri',336,1,3],['Right hip','tri',336,2,1]])
+    newFacet(p,p.packages[0],{name,template,pitch:9,join:own==null?null:joinOf({own,to:p.facets[0].id,edge}),layout:{...newLayout(),start:template==='tri'?'center-panel':'center-seam'},params:{...newParams(),w,top:144,h:210}});
   return p;
 }
 // Anything a file or the autosave brings in passes through here before it can become the open
@@ -436,7 +452,7 @@ function checkProject(raw){
   const ids=new Set(),fresh=v=>{let id=str(v);while(!id||ids.has(id))id='x'+p.seq++;ids.add(id);return id;};
   p.profiles=checkProfiles(raw.profiles,fresh);
   if(!p.profiles.length)p.profiles=starterProfiles().map(q=>({...q,id:fresh(q.id)}));
-  const pids=new Set(p.profiles.map(q=>q.id)),facets=new Map(),WIND={left:1,right:1};
+  const pids=new Set(p.profiles.map(q=>q.id)),facets=new Map(),held=new Map(),WIND={left:1,right:1};
   for(const f of arr(raw.facets)){
     const m=obj(f.params),y=obj(f.layout),o=obj(f.ov),kind=f.kind==='wall'?'wall':'roof',n0=newParams();
     const pts=(Array.isArray(f.pts)?f.pts:[]).filter(q=>Array.isArray(q)&&Number.isFinite(+q[0])&&Number.isFinite(+q[1])).map(q=>[+q[0],+q[1]]);
@@ -454,9 +470,19 @@ function checkProject(raw){
     facets.set(facets.has(key)?Symbol():key,{id:fresh(f.id),mark:str(f.mark).trim().slice(0,4)||'?',name:str(f.name),kind,inputMode:kind==='roof'&&f.inputMode==='plan'?'plan':'slope',pitch:num(f.pitch,null,0,120),template,
       params:{w:num(m.w,n0.w,1),h:num(m.h,n0.h,1),top:num(m.top,n0.top,0),inset:num(m.inset,null),apex:num(m.apex,null),skew:num(m.skew,n0.skew),side:m.side==='left'?'left':'right',h2:num(m.h2,n0.h2,1)},
       custom,pts,walk,walk0:num(f.walk0,0,-360,360),edges:(Array.isArray(f.edges)?f.edges:[]).map(e=>({type:pick(obj(e).type,EDGE,null),allow:num(obj(e).allow,null,-600,600)})),
-      openings:arr(f.openings).map(q=>({x:num(q.x,0),y:num(q.y,0),w:num(q.w,36,0),h:num(q.h,36,0),sides:[0,1,2,3].map(j=>{const s=obj(Array.isArray(q.sides)?q.sides[j]:null);return {type:pick(s.type,EDGE,null),allow:num(s.allow,null,-600,600)};})})),ov,north:num(f.north,null,-360,360),
+      openings:arr(f.openings).map(q=>({x:num(q.x,0),y:num(q.y,0),w:num(q.w,36,0),h:num(q.h,36,0),sides:[0,1,2,3].map(j=>{const s=obj(Array.isArray(q.sides)?q.sides[j]:null);return {type:pick(s.type,EDGE,null),allow:num(s.allow,null,-600,600)};})})),ov,north:num(f.north,null,-360,360),join:null,turn:num(f.turn,0,-360,360),
       layout:{dir:pick(y.dir,{eave:1,edge:1,angle:1},'eave'),dirEdge:Math.round(num(y.dirEdge,0,0,999)),angle:num(y.angle,0,-89,89),start:pick(y.start,STARTS,'left'),offset:num(y.offset,0),balance:!!y.balance,wind:pick(y.wind,WIND,'')}});
   }
+  // A stitch names its neighbor by an id that has just been reissued. One that leads back to
+  // where it started would leave the whole ring with nothing to stand on, so it is dropped.
+  const kept=[...facets.values()];
+  arr(raw.facets).forEach((f,i)=>{
+    const j=obj(f.join),me=kept[i],to=typeof j.to==='string'&&facets.get(j.to);
+    if(!to||to===me)return;
+    for(let q=to;q;q=q.join&&held.get(q.join.to))if(q===me)return;
+    held.set(to.id,to);held.set(me.id,me);
+    me.join=joinOf({own:Math.round(num(j.own,0,0,9999)),to:to.id,edge:Math.round(num(j.edge,0,0,9999)),align:pick(j.align,ALIGN,'center'),off:num(j.off,0,-1e6,1e6),bend:num(j.bend,90,-180,180)});
+  });
   const checkDef=d0=>{
     const d=obj(d0),n0=newDefaults(),allow={};
     for(const t of Object.keys(EDGE))if(num(obj(d.allow)[t],0,-600,600))allow[t]=+d.allow[t];
@@ -1023,7 +1049,7 @@ function analyzeProject(project,cache){
   for(const g of result.pk){
     for(const f of g.facets){
       const e=eff(f,project,g.pk,profiles),id=head(g.pk,f),duplicate=heads.get(id)>1;
-      const key=cache&&JSON.stringify([f,{...e,units:[e.units.fmt,e.units.prec]},duplicate]),prior=cache?.get(f);
+      const key=cache&&JSON.stringify([{...f,join:0,turn:0},{...e,units:[e.units.fmt,e.units.prec]},duplicate]),prior=cache?.get(f);
       let L=prior&&prior.key===key?prior.layout:null;
       if(!L){
         L=layoutFacet(f,e);
@@ -1386,8 +1412,339 @@ function facetPlan(L,w,h,o={}){
   }
   return {ops,tx};
 }
+// ---- the whole roof -----------------------------------------------------------------
+// A stitch says which edge of a facet lies on which edge of another, and nothing else is
+// saved: where every facet stands, which way it faces and how high it is are worked out from
+// the stitches and the pitches each time, so a changed dimension moves the roof with it.
+// Outlines all run counterclockwise seen from outside, so two facets that share an edge run
+// along it in opposite directions. That one rule turns a facet the right way for a ridge, a
+// hip, a valley, a wall under an eave or a gable under a rake alike.
+const SHARED={ridge:1,hip:1,valley:1};
+// What Auto-stitch may join besides like to like: a wall, or a roof that dies into one.
+const UNDER={eave:'top',rake:'top',headwall:'base'};
+const meets=(a,b)=>a===b&&SHARED[a]?3:UNDER[a]===b||UNDER[b]===a?1:0;
+const ALIGN={start:'end',center:'center',end:'start'};
+// Edges within SEAM_NEAR are taken to be one seam; past SEAM_FIT it is one that does not fit.
+const SEAM_NEAR=6,SEAM_FIT=1,LEN_FIT=0.5;
+const sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len3=a=>Math.hypot(a[0],a[1],a[2]);
+const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const joinOf=o=>({own:0,to:'',edge:0,align:'center',off:0,bend:90,...o});
+// A facet tipped up to its pitch, still in its own axes: x along the eave, y back from it in
+// plan, z up. Null for one with no outline to stand up.
+function facetSolid(L){
+  const f=L.f,A=signedArea(L.pts);
+  if(L.pts.length<3||!(Math.abs(A)>=1)||!L.pts.flat().every(Number.isFinite))return null;
+  const h=Math.hypot(12,f.pitch||0),c=f.kind==='wall'?0:12/h,s=f.kind==='wall'?1:(f.pitch||0)/h,up=p=>[p[0],p[1]*c,p[1]*s];
+  const edges=L.edges.map(e=>{
+    let a=up([e.x1,e.y1]),b=up([e.x2,e.y2]);if(A<0)[a,b]=[b,a];
+    const d=sub3(b,a),run=Math.hypot(d[0],d[1]);
+    return {i:e.i,type:e.type,len:e.len,a,b,run,rise:d[2],dir:Math.atan2(d[1],d[0]),plumb:run<=0.01*e.len+0.01};
+  });
+  return {f,L,c,s,up,pts:L.pts.map(up),edges};
+}
+const toWorld=(at,p)=>{const q=rot(p,at.a);return [q[0]+at.x,q[1]+at.y,p[2]+at.z];};
+const worldEdge=(at,e)=>({...e,a:toWorld(at,e.a),b:toWorld(at,e.b)});
+// Where a facet stands when its edge j.own lies on the parent's edge j.edge. Two plumb wall
+// corners say nothing of the angle between the walls, so there it is the stitch that does.
+function seatFacet(par,at,kid,j){
+  const pe=par.edges[j.edge],ke=kid.edges[j.own];
+  if(!pe||!ke||pe.plumb!==ke.plumb||pe.len<EPS||ke.len<EPS)return null;
+  const a=pe.plumb?at.a+(pe.rise>0?1:-1)*j.bend*DEG:at.a+pe.dir+Math.PI-ke.dir,t={start:0,center:0.5,end:1}[j.align];
+  const p=toWorld(at,mix3(pe.a,pe.b,t+j.off/pe.len)),k=toWorld({a,x:0,y:0,z:0},mix3(ke.a,ke.b,1-t));
+  return {a,x:p[0]-k[0],y:p[1]-k[1],z:p[2]-k[2]};
+}
+// The length two edges run together, or null when they are not one seam.
+function seamOf(e,g){
+  const d=sub3(e.b,e.a),l=len3(d),h=sub3(g.b,g.a),m=len3(h);
+  if(l<EPS||m<EPS||dot3(d,h)>-0.98*l*m)return null;
+  const u=d.map(v=>v/l),t0=dot3(sub3(g.b,e.a),u),t1=dot3(sub3(g.a,e.a),u),lo=Math.max(0,t0),hi=Math.min(l,t1);
+  if(hi-lo<2)return null;
+  const off=t=>len3(sub3(mix3(e.a,e.b,t/l),mix3(g.b,g.a,(t-t0)/(t1-t0)))),gap=Math.max(off(lo),off(hi));
+  return gap>SEAM_NEAR?null:{len:hi-lo,gap};
+}
+const boxOf=ps=>{const b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];for(const p of ps)for(let i=0;i<3;i++){b[i]=Math.min(b[i],p[i]);b[i+3]=Math.max(b[i+3],p[i]);}return b;};
+// Every facet stood in its place. Facets with no stitch between them are groups of their own,
+// set out side by side, the largest first. `only` keeps the facets of some packages.
+function assembleRoof(project,analysis,only){
+  const byId=new Map(project.facets.map(f=>[f.id,f])),solids=new Map(),at=new Map(),lost=new Set(),busy=new Set();
+  for(const f of project.facets){const L=analysis.L.get(f.id),s=L&&facetSolid(L);if(s)solids.set(f.id,s);}
+  const put=f=>{
+    if(at.has(f.id))return true;
+    if(!solids.has(f.id)||busy.has(f.id))return false;
+    busy.add(f.id);
+    const j=f.join,p=j&&byId.get(j.to),q=p&&put(p)?seatFacet(solids.get(p.id),at.get(p.id),solids.get(f.id),j):null;
+    if(j&&!q)lost.add(f.id);
+    at.set(f.id,q?{...q,g:at.get(p.id).g}:{a:f.turn*DEG,x:0,y:0,z:0,g:f.id});
+    return true;
+  };
+  project.facets.forEach(put);
+  const by=new Map();
+  for(const f of project.facets)if(at.has(f.id)&&(!only||only.has(f.id))){const g=at.get(f.id).g;if(!by.has(g))by.set(g,[]);by.get(g).push(f.id);}
+  const groups=[...by].map(([g,ids])=>{const box=boxOf(ids.flatMap(id=>solids.get(id).pts.map(p=>toWorld(at.get(id),p))));return {g,ids,box,w:box[3]-box[0],d:box[4]-box[1]};});
+  groups.sort((a,b)=>b.ids.length-a.ids.length||b.w*b.d-a.w*a.d);
+  const GAP=60,rowW=Math.max(groups[0]?groups[0].w:0,1.4*Math.sqrt(groups.reduce((s,g)=>s+(g.w+GAP)*(g.d+GAP),0)));
+  let x=0,y=0,deep=0;
+  for(const g of groups){
+    if(x>0&&x+g.w>rowW+EPS){x=0;y-=deep+GAP;deep=0;}
+    const dx=x-g.box[0],dy=y-g.box[4],dz=-g.box[2];
+    for(const id of g.ids){const p=at.get(id);p.x+=dx;p.y+=dy;p.z+=dz;}
+    g.box=g.box.map((v,i)=>v+[dx,dy,dz][i%3]);
+    x+=g.w+GAP;deep=Math.max(deep,g.d);
+  }
+  // Seams are found by where the edges ended up, so the ones nobody stitched (the last hip of
+  // a hip roof closes by itself) are measured like the rest, and show what does not fit.
+  const met=new Set(),seams=[],trim={},notes=[],edges=new Map(),key=(id,i)=>id+':'+i;
+  const name=(id,e)=>`${byId.get(id).mark} edge ${e.i+1} (${EDGE[e.type].toLowerCase()})`,fm=v=>unitLength(v,project.units);
+  const note=(id,m)=>notes.push({fid:id,mark:byId.get(id).mark,m});
+  for(const g of groups)for(const id of g.ids){
+    const list=solids.get(id).edges.map(e=>worldEdge(at.get(id),e));edges.set(id,list);
+    for(const e of list)trim[e.type]=(trim[e.type]||0)+e.len/12;
+  }
+  for(const g of groups)g.ids.forEach((a,i)=>g.ids.slice(i+1).forEach(b=>{
+    for(const ea of edges.get(a))for(const eb of edges.get(b)){
+      const s=seamOf(ea,eb);if(!s)continue;
+      met.add(key(a,ea.i));met.add(key(b,eb.i));seams.push({a,ai:ea.i,b,bi:eb.i,type:ea.type,...s});
+      if(ea.type===eb.type&&(SHARED[ea.type]||ea.type==='corner'))trim[ea.type]-=s.len/12;
+      else if(SHARED[ea.type]&&SHARED[eb.type])note(b,`${name(a,ea)} and ${name(b,eb)} are one seam with two types.`);
+      if(s.gap>SEAM_FIT)note(b,`${name(a,ea)} and ${name(b,eb)} are ${fm(s.gap)} apart where they should meet. Check the dimensions and pitches.`);
+    }
+  }));
+  for(const g of groups)for(const id of g.ids){
+    const f=byId.get(id),j=f.join;
+    if(f.kind==='roof'&&f.pitch==null&&g.ids.length>1)note(id,`${f.mark} has no pitch, so it is drawn flat.`);
+    if(lost.has(id))note(id,`${f.mark} was stitched along an edge that is no longer there. Stitch it again.`);
+    else if(j&&edges.has(j.to)){
+      const e=edges.get(id)[j.own],p=edges.get(j.to)[j.edge],d=e.len-p.len;
+      if(!seams.some(s=>(s.a===id&&s.ai===j.own&&s.b===j.to&&s.bi===j.edge)||(s.b===id&&s.bi===j.own&&s.a===j.to&&s.ai===j.edge)))note(id,`${name(id,e)} and ${name(j.to,p)} are stitched but do not lie together. Check the pitches.`);
+      else if(Math.abs(d)>LEN_FIT&&SHARED[e.type]&&e.type===p.type)note(id,`${name(id,e)} is ${fm(Math.abs(d))} ${d<0?'shorter':'longer'} than ${name(j.to,p)}.`);
+    }
+  }
+  const open=[...edges].flatMap(([id,l])=>l.filter(e=>SHARED[e.type]&&!met.has(key(id,e.i))).map(e=>key(id,e.i)));
+  const n=groups.flatMap(g=>g.ids).map(id=>byId.get(id)).find(f=>f.north!=null);
+  return {solids,at,groups,edges,seams,met,open:new Set(open),trim,notes,lost,north:n?at.get(n.id).a+Math.PI/2-n.north*DEG:null};
+}
+// The open project's roof, worked out once per compute and only when something asks for it.
+const roofNow=()=>R.roof||(R.roof=assembleRoof(P,R));
+const stitched=roof=>roof.groups.filter(g=>g.ids.length>1);
+const trimText=(trim,run)=>Object.keys(EDGE).filter(k=>trim[k]>0.01).map(k=>`${EDGE[k].toLowerCase()} ${run(trim[k])}`).join(', ');
+
+// ---- stitching ------------------------------------------------------------------------
+// Edges of unequal length start with their low ends together, where a hip or valley begins.
+function defaultAlign(pe,ke){
+  if(Math.abs(pe.len-ke.len)<=LEN_FIT||Math.abs(pe.rise)<=0.01*pe.len+0.01)return 'center';
+  return pe.rise>0?'start':'end';
+}
+// The facet's edge that best lies on a given one, for a facet dropped onto it.
+function bestEdge(kid,pe){
+  let best=null;
+  for(const e of kid.edges){
+    if(e.plumb!==pe.plumb)continue;
+    const v=Math.abs(e.run-pe.run)+2*Math.abs(e.rise+pe.rise)+(meets(e.type,pe.type)?0:pe.len);
+    if(!best||v<best.v)best={v,e};
+  }
+  return best&&best.e;
+}
+// Let go of the parent but keep facing the same way.
+function unstitch(f,roof){
+  const p=roof.at.get(f.id);
+  f.join=null;if(p)f.turn=+(((p.a/DEG)%360+360)%360).toFixed(6);
+}
+// Make a facet the one its group hangs from, by turning round each stitch above it.
+function reroot(project,f,roof){
+  const chain=[],by=id=>project.facets.find(x=>x.id===id);
+  for(let c=f;c&&c.join&&!roof.lost.has(c.id)&&chain.length<=project.facets.length;c=by(c.join.to))chain.push([c,c.join]);
+  unstitch(f,roof);
+  for(const [c,j] of chain){const p=by(j.to);p.turn=0;p.join=joinOf({own:j.edge,to:c.id,edge:j.own,align:ALIGN[j.align],off:j.off,bend:j.bend});}
+}
+// Join two edges. The smaller group moves to the larger; inside one group, whichever facet does
+// not hold the other up moves, with what hangs from it. Returns what to say if it cannot be done.
+function stitch(project,roof,a,ai,b,bi){
+  if(a===b)return 'Pick an edge of a different facet.';
+  const by=id=>project.facets.find(x=>x.id===id),size=id=>roof.groups.find(g=>g.ids.includes(id)).ids.length;
+  if(!roof.at.has(a)||!roof.at.has(b))return 'That facet has no outline to stitch yet.';
+  const under=(k,m)=>{for(let f=by(k),n=0;f&&f.join&&n<=project.facets.length;f=by(f.join.to),n++)if(f.join.to===m)return true;return false;};
+  const same=roof.at.get(a).g===roof.at.get(b).g;
+  if(same?under(b,a):size(a)>size(b))[a,ai,b,bi]=[b,bi,a,ai];
+  const pe=roof.solids.get(b).edges[bi],ke=roof.solids.get(a).edges[ai],j=joinOf({own:ai,to:b,edge:bi});
+  if(!pe||!ke)return 'That edge is no longer there.';
+  if(pe.plumb!==ke.plumb)return 'A plumb wall corner only meets another plumb corner.';
+  j.align=defaultAlign(pe,ke);
+  if(!same)reroot(project,by(a),roof);
+  by(a).join=j;by(a).turn=0;
+  return {moved:a};
+}
+// Whether two facets lie over one another in plan by more than their shared edge.
+function shrink(ps){
+  const cx=ps.reduce((s,p)=>s+p[0],0)/ps.length,cy=ps.reduce((s,p)=>s+p[1],0)/ps.length;
+  const es=ps.map((p,i)=>{const q=ps[(i+1)%ps.length],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ux=(q[0]-p[0])/l,uy=(q[1]-p[1])/l;return {ux,uy,nx:uy,ny:-ux,d:-2,len:l};}),bad=[],out=offsetPoly(ps,es,bad);
+  return bad.length||!out.flat().every(Number.isFinite)?ps.map(p=>[cx+(p[0]-cx)*0.98,cy+(p[1]-cy)*0.98]):out;
+}
+function overlaps(a,b){
+  const mid=p=>[(p[0][0]+p[1][0]+p[2][0])/3,(p[0][1]+p[1][1]+p[2][1])/3];
+  return a.some((p,i)=>b.some((q,j)=>segsCross(p,a[(i+1)%a.length],q,b[(j+1)%b.length])))||a.some(p=>inPoly(p,b))||b.some(p=>inPoly(p,a))
+    ||[mid(a),mid(b)].some(m=>inPoly(m,a)&&inPoly(m,b));
+}
+// Join what can only go one way: free edges of matching type, plan length and rise, that put no
+// roof over another. The fit that closes the most other edges goes first, so a hip end
+// is set between its neighbors. Identical ends are interchangeable, and either may land on either.
+// The first joins are the ones with nothing around them to tell a right fit from a wrong one: two
+// hip roof sides meet as neatly at a hip as at their ridge. So the roof is tried starting from
+// each type of edge, and the try that leaves the least open is kept.
+function autoStitch(project,analysis){
+  const hold=()=>project.facets.map(f=>[f,f.join&&{...f.join},f.turn]),back=l=>{for(const [f,j,t] of l){f.join=j;f.turn=t;}};
+  const start=hold();let best=null;
+  for(const first of ['ridge','valley','hip']){
+    const done=stitchFrom(project,analysis,first),roof=assembleRoof(project,analysis),v=roof.open.size*1000+roof.groups.length;
+    if(!best||v<best.v)best={v,done,keep:hold()};
+    back(start);
+    if(!done)break;
+  }
+  back(best.keep);
+  return best.done;
+}
+function stitchFrom(project,analysis,first){
+  let done=0;
+  for(;done<project.facets.length;done++){
+    const roof=assembleRoof(project,analysis),group=new Map(roof.groups.flatMap(g=>g.ids.map(id=>[id,g])));
+    const free=roof.groups.map(g=>g.ids.flatMap(id=>roof.edges.get(id).filter(e=>!e.plumb&&!roof.met.has(id+':'+e.i)).map(e=>({id,e}))));
+    const plan=(id,at)=>shrink((signedArea(roof.solids.get(id).L.pts)<0?[...roof.solids.get(id).pts].reverse():roof.solids.get(id).pts).map(p=>toWorld(at,p).slice(0,2)));
+    let best=null;
+    roof.groups.forEach((g,gi)=>{
+      if(best)return;
+      const still=g.ids.filter(id=>roof.solids.get(id).c>0).map(id=>plan(id,roof.at.get(id)));
+      roof.groups.forEach((m,mi)=>{
+        if(mi<=gi)return;
+        for(const p of free[gi])for(const k of free[mi]){
+          const rank=meets(p.e.type,k.e.type),tol=Math.max(1,0.005*p.e.len);
+          if(!rank||Math.abs(p.e.run-k.e.run)>tol||Math.abs(p.e.rise+k.e.rise)>tol)continue;
+          const kid=roof.solids.get(k.id),was=roof.at.get(k.id),now=seatFacet(roof.solids.get(p.id),roof.at.get(p.id),kid,joinOf({own:k.e.i,edge:p.e.i}));
+          if(!now)continue;
+          // The whole of the other group goes along with the facet that is seated.
+          const move=q=>{const v=rot([q.x-was.x,q.y-was.y],now.a-was.a);return {a:q.a+now.a-was.a,x:v[0]+now.x,y:v[1]+now.y,z:q.z-was.z+now.z};};
+          const spots=new Map(m.ids.map(id=>[id,move(roof.at.get(id))]));
+          if(m.ids.some(id=>roof.solids.get(id).c>0&&still.some(s=>overlaps(plan(id,spots.get(id)),s))))continue;
+          let closed=0;
+          for(const o of free[mi]){const w=worldEdge(spots.get(o.id),roof.solids.get(o.id).edges[o.e.i]);for(const q of free[gi]){const s=meets(q.e.type,o.e.type)&&seamOf(q.e,w);if(s&&s.gap<=SEAM_FIT)closed++;}}
+          const v=closed*10+rank+(p.e.type===first?1:0);
+          if(!best||v>best.v)best={v,p,k};
+        }
+      });
+    });
+    if(!best||typeof stitch(project,roof,best.k.id,best.k.e.i,best.p.id,best.p.e.i)==='string')break;
+  }
+  return done;
+}
+// Stitches name edges by number, so adding or removing a corner renumbers them.
+function shiftJoins(project,f,i,by){
+  const n=e=>by>0?(e>=i?e+1:e):(e>=i&&e>0?e-1:e);
+  if(f.join)f.join.own=n(f.join.own);
+  for(const o of project.facets)if(o.join&&o.join.to===f.id)o.join.edge=n(o.join.edge);
+}
+
+// ---- the roof drawing --------------------------------------------------------------------
+// One projection for both views: the plan is the 3D view from straight overhead.
+function roofView(az,el){
+  const ca=Math.cos(az*DEG),sa=Math.sin(az*DEG),ce=el>=90?0:Math.cos(el*DEG),se=el>=90?1:Math.sin(el*DEG);
+  return {flat:el>=90,eye:[-sa*ce,-ca*ce,se],see:p=>[p[0]*ca-p[1]*sa,(p[0]*sa+p[1]*ca)*se+p[2]*ce]};
+}
+// Back to front. Flat facets that do not pass through each other can always be put in order by
+// asking, of each pair, whether one lies wholly behind the other's plane; the distance to the
+// middle of each only settles the pairs that question leaves open.
+function depthOrder(items,eye){
+  const hit=(a,b)=>a.sb[0]<b.sb[3]-0.5&&b.sb[0]<a.sb[3]-0.5&&a.sb[1]<b.sb[4]-0.5&&b.sb[1]<a.sb[4]-0.5;
+  const side=(p,q)=>dot3(sub3(p,q.w[0]),q.n)*(q.face<0?-1:1);
+  const covers=(a,b)=>hit(a,b)&&!a.w.every(p=>side(p,b)<=0.5)&&!b.w.every(p=>side(p,a)>=-0.5);
+  const left=[...items].sort((a,b)=>a.depth-b.depth),out=[];
+  while(left.length){
+    let i=left.findIndex(a=>!left.some(b=>b!==a&&covers(a,b)));
+    out.push(left.splice(Math.max(i,0),1)[0]);
+  }
+  return out;
+}
+const LIGHT=[-0.45,-0.35,0.82];
+// A point on the facet to write its mark at: the middle where that is on the metal.
+function labelPoint(L){
+  const A=signedArea(L.pts);let x=0,y=0;
+  L.pts.forEach((p,i)=>{const q=L.pts[(i+1)%L.pts.length],c=p[0]*q[1]-q[0]*p[1];x+=(p[0]+q[0])*c;y+=(p[1]+q[1])*c;});
+  const m=[x/(6*A),y/(6*A)];
+  if(inPoly(m,L.pts)&&!L.holes.some(h=>inPoly(m,h)))return m;
+  // Off it (a notch, or an opening), the nearest panel that is not a short one.
+  const long=Math.max(...L.pieces.map(p=>p.len)),at=L.pieces.filter(p=>p.len>=long/2).map(p=>rot([(p.ca+p.cb)/2,(p.y0+p.y1)/2],-L.theta)),far=p=>Math.hypot(p[0]-m[0],p[1]-m[1]);
+  return at.sort((a,b)=>far(a)-far(b))[0]||m;
+}
+function roofPlan(roof,w,h,o={}){
+  const ops=[],hits=[],v=roofView(o.az||0,o.el??90),m=o.margin??48,groups=o.groups||roof.groups,ids=groups.flatMap(g=>g.ids);
+  const items=ids.map(id=>{
+    const s=roof.solids.get(id),at=roof.at.get(id),n2=rot([0,-s.s],at.a),n=[n2[0],n2[1],s.c],world=p=>toWorld(at,s.up(p)),w=s.pts.map(p=>toWorld(at,p));
+    const scr=[...w,...s.L.off.map(world)].map(v.see).map(p=>[...p,0]);
+    return {id,s,at,n,world,w,face:dot3(n,v.eye),depth:w.reduce((t,p)=>t+dot3(p,v.eye),0)/w.length,sb:boxOf(scr)};
+  });
+  if(!items.length)return {ops,hits,tx:null};
+  const b=boxOf(items.flatMap(i=>[i.sb.slice(0,3),i.sb.slice(3)])),bw=Math.max(b[3]-b[0],1),bh=Math.max(b[4]-b[1],1);
+  const s=Math.min((w-2*m)/bw,(h-2*m)/bh),ox=(o.x||0)+(w-bw*s)/2,oy=(o.y||0)+(h-bh*s)/2;
+  const put=p=>{const q=v.see(p);return [ox+(q[0]-b[0])*s,oy+(b[4]-q[1])*s];};
+  const line=(a,c,st)=>ops.push({k:'line',x1:a[0],y1:a[1],x2:c[0],y2:c[1],...st});
+  for(const it of depthOrder(items,v.eye)){
+    const {s:sol,at,world}=it,L=sol.L,f=L.f,XY=p=>put(world(p)),UN=p=>XY(L.theta?rot(p,-L.theta):p),edgeOn=Math.abs(it.face)<0.02;
+    const outline=L.pts.map(XY),lit=dot3(it.n,LIGHT),shade=it.face<0?3:lit>0.8?0:lit>0.6?1:lit>0.4?2:3,tone=k=>k+(shade||'');
+    hits.push({id:it.id,pts:outline,edges:[]});
+    if(!edgeOn){
+      // The facet is blanked first, so nothing behind shows through a ridge gap or an opening.
+      ops.push({k:'poly',pts:outline,fill:it.face<0?tone('tB'):'bg'});
+      if(it.face>0){
+        for(const p of L.pieces)for(const c of p.polys)ops.push({k:'poly',pts:c.map(UN),fill:tone(p.strip%2?'tA':'tB')});
+        if(L.e.W*s>7)for(const q of L.seams)line(UN([q.x,q.ya]),UN([q.x,q.yb]),{stroke:'seam',lw:0.35});
+        for(const q of L.laps)if(!q.dash)line(UN([q.xa,q.y]),UN([q.xb,q.y]),{stroke:'seam',lw:0.6});
+        for(const r of L.holes)ops.push({k:'poly',pts:r.map(XY),stroke:'ink',lw:0.7});
+      }
+    }
+    for(const e of roof.edges.get(it.id)){
+      const a=put(e.a),c=put(e.b),open=o.open&&roof.open.has(it.id+':'+e.i);
+      line(a,c,{stroke:open?'accent':'ink',lw:open?1.6:1.1,dash:open});
+      hits[hits.length-1].edges.push({i:e.i,type:e.type,a,b:c});
+    }
+    if(o.sel===it.id)ops.push({k:'poly',pts:outline,stroke:'accent',lw:2});
+    if(edgeOn||it.face<0)continue;
+    // Seen from above and large enough to read, every panel carries its ID, which makes the
+    // sheet the installer's map of the roof. Otherwise the facet carries its mark and pitch.
+    const tags=!o.ids||!v.flat?[]:L.pieces.map(p=>{
+      const xm=(p.ca+p.cb)/2,sl=p.slabs.find(q=>q.xa<=xm&&q.xb>=xm),t=sl?(xm-sl.xa)/(sl.xb-sl.xa):0;
+      const lo=sl?Math.max(p.y0,sl.loA+t*(sl.loB-sl.loA)):p.y0,hi=sl?Math.min(p.y1,sl.hiA+t*(sl.hiB-sl.hiA)):p.y1;
+      if(!(hi>lo))return null;
+      const A=UN([xm,lo]),B=UN([xm,hi]),C=UN([p.ca,(lo+hi)/2]),D=UN([p.cb,(lo+hi)/2]),up=Math.hypot(B[0]-A[0],B[1]-A[1]);
+      // Squeezed by the pitch, a slanting run is no longer square to its width.
+      const wide=Math.abs((D[0]-C[0])*(B[1]-A[1])-(D[1]-C[1])*(B[0]-A[0]))/(up||1),size=Math.min(9,wide*0.7,(up-3)/textW(p.id,1));
+      if(size<4)return null;
+      let r=Math.atan2(B[1]-A[1],B[0]-A[0])/DEG;if(r>=90-EPS)r-=180;else if(r<-90-EPS)r+=180;
+      return {k:'text',x:(A[0]+B[0])/2-Math.sin(r*DEG)*size*0.35,y:(A[1]+B[1])/2+Math.cos(r*DEG)*size*0.35,s:p.id,size,rot:r,anchor:'middle',color:'ink',id:1};
+    }).filter(Boolean);
+    if(tags.length>=0.6*L.pieces.length&&tags.length){ops.push(...tags);continue;}
+    const area=Math.abs(signedArea(outline)),size=Math.min(15,Math.sqrt(area)/3.5,0.35*area/Math.max(...outline.map((p,i)=>{const q=outline[(i+1)%outline.length];return Math.hypot(q[0]-p[0],q[1]-p[1]);})));
+    if(size<5)continue;
+    const c=XY(labelPoint(L)),pitch=f.kind==='roof'&&f.pitch!=null&&size>=8;
+    ops.push({k:'text',x:c[0],y:c[1]+(pitch?0:size*0.35),s:f.mark,size,bold:true,anchor:'middle',color:L.errors.length?'accent':'ink'});
+    if(pitch)ops.push({k:'text',x:c[0],y:c[1]+size*0.75,s:fmtPitch(f.pitch),size:size*0.6,anchor:'middle',color:'muted'});
+  }
+  // Overall size of the main roof, along the top and down the left, clear of other groups.
+  const main=groups[0];
+  if(v.flat&&!o.az&&main.ids.length>1&&o.dims!==false){
+    const fm=x=>dimension(x,o.units||P.units),[x0,y0,z0,x1,y1]=main.box,a=put([x0,y1,0]),c=put([x1,y0,0]),e=items.filter(i=>main.ids.includes(i.id)).map(i=>i.sb),y=Math.min(a[1],...e.map(q=>oy+(b[4]-q[4])*s))-14,x=Math.min(a[0],...e.map(q=>ox+(q[0]-b[0])*s))-14,st={stroke:'muted',lw:0.5},tk={stroke:'ink',lw:0.7};
+    line([a[0],y],[c[0],y],st);line([x,a[1]],[x,c[1]],st);
+    for(const q of [[a[0],y],[c[0],y],[x,a[1]],[x,c[1]]])line([q[0]-2.5,q[1]+2.5],[q[0]+2.5,q[1]-2.5],tk);
+    ops.push({k:'text',x:(a[0]+c[0])/2,y:y-4,s:fm(x1-x0),size:8,anchor:'middle',color:'muted'},{k:'text',x:x-4,y:(a[1]+c[1])/2,s:fm(y1-y0),size:8,anchor:'middle',rot:-90,color:'muted'});
+  }
+  if(roof.north!=null){
+    const q=v.see([Math.cos(roof.north),Math.sin(roof.north),0]),cx=(o.x||0)+w-24,cy=(o.y||0)+26,tip=[cx+q[0]*14,cy-q[1]*14],l=Math.hypot(q[0],q[1])||1,d=[q[0]/l,q[1]/l],r=[d[1],d[0]];
+    line([cx-q[0]*14,cy+q[1]*14],tip,{stroke:'muted',lw:0.8});
+    ops.push({k:'poly',pts:[tip,[tip[0]-d[0]*6+r[0]*2.5,tip[1]+d[1]*6+r[1]*2.5],[tip[0]-d[0]*6-r[0]*2.5,tip[1]+d[1]*6-r[1]*2.5]],fill:'muted'},{k:'text',x:tip[0]+d[0]*7,y:tip[1]-d[1]*7+2.5,s:'N',size:7,bold:true,color:'muted',anchor:'middle'});
+  }
+  return {ops,hits,tx:{put,s}};
+}
+
 const SVGC={ink:'var(--text)',muted:'var(--muted)',accent:'var(--accent)',tA:'var(--tA)',tB:'var(--tB)',seam:'var(--seam)',bg:'var(--bg)',rule:'var(--rule2)'};
 const PDFC={ink:[.11,.11,.1],muted:[.42,.4,.37],accent:[.6,.29,.12],tA:[.9,.93,.96],tB:[.8,.86,.92],seam:[.35,.42,.49],bg:[1,1,1],rule:[.78,.76,.72]};
+// The panel tones again for slopes turned further and further from the light.
+for(let i=1;i<4;i++)for(const k of ['tA','tB']){SVGC[k+i]=`color-mix(in srgb,var(--${k}) ${100-i*9}%,#000)`;PDFC[k+i]=PDFC[k].map(v=>v*(1-i*0.07));}
 // Print goes on white paper whatever theme the screen is in, so it takes the PDF's colors.
 const PRINTC=Object.fromEntries(Object.entries(PDFC).map(([k,v])=>[k,`rgb(${v.map(c=>Math.round(c*255)).join(',')})`]));
 const n2=v=>(+v.toFixed(2)).toString();
@@ -1539,6 +1896,20 @@ function reportSheets(date,only,project,analysis){
       T(x+(tw-10)/2,y+th+15,`${area(L.q.slope)} · ${L.q.count} pieces`,{size:7.5,anchor:'middle',color:'muted'});
       i++;
     }
+  }
+  // The assembled roof, once any of it is stitched: a plan to install from, then the 3D view.
+  const roof=assembleRoof(P,analysis,new Set(gs.flatMap(g=>g.facets.map(f=>f.id)))),whole=stitched(roof);
+  if(whole.length){
+    const loose=roof.groups.filter(g=>g.ids.length===1).flatMap(g=>g.ids).map(id=>P.facets.find(f=>f.id===id).mark);
+    const left=loose.length?`Not stitched to the roof, and not shown: ${loose.join(', ')}. `:'';
+    page('Roof plan');
+    sub(left+'Seen from above, stitched from the facets. Slopes are foreshortened by their pitch; take lengths from the facet sheets.',8);
+    pg.ops.push(...roofPlan(roof,PW-2*M,BOT-y,{groups:whole,units:u,x:M,y,margin:40,ids:true}).ops);
+    page('Roof in 3D');
+    const text=[`Trim on the stitched roof, each shared ridge, hip and valley counted once: ${trimText(roof.trim,run)}.`,...roof.notes.slice(0,8).map(n=>'Check: '+n.m),roof.notes.length>8&&`And ${roof.notes.length-8} more to check.`].filter(Boolean);
+    const deep=text.reduce((a,l)=>a+wrapText(l,8.5,PW-2*M).length*11+4,0);
+    pg.ops.push(...roofPlan(roof,PW-2*M,BOT-y-deep-8,{groups:whole,units:u,x:M,y,margin:14,az:S.az,el:S.el}).ops);
+    y=BOT-deep+6;for(const l of text)sub(l);
   }
   // One sheet per facet: the layout drawing with that facet's cut list beside it.
   const locCols=[{h:'ID',w:46,b:1},{h:'Qty',w:24,r:1},{h:'Length',w:76,r:1},{h:'Short side',w:48,r:1},{h:'Angle',w:38,r:1},{h:'Lap t / b',w:52,r:1},{h:'Splice',w:24,c:'accent'},{h:'Rip',w:34,r:1}];
@@ -1792,6 +2163,16 @@ function renderInputs(){
       h+='</table>';
       h+='<p class="hint">Click a side of an opening on the drawing to change its type or allowance.</p>';
     }else if(S.open.op)h+='<p class="hint">Rectangular cut-outs for chimneys, skylights, curbs, windows and doors.</p>';
+    const jn=f.join,jp=jn&&P.facets.find(x=>x.id===jn.to);
+    h+=fold('roof','On the roof',jp?`edge ${jn.own+1} on ${jp.mark} edge ${jn.edge+1}`:P.facets.some(x=>x.join&&x.join.to===f.id)?'others are stitched to it':'not stitched');
+    if(S.open.roof&&jp){
+      const roof=roofNow(),pe=roof.solids.has(jp.id)&&roof.solids.get(jp.id).edges[jn.edge],up=pe&&Math.abs(pe.rise)>0.01*pe.len+0.01,low=pe&&pe.rise>0;
+      // Which end is which is said the way the neighbor is drawn: by height, or left and right.
+      const ends=!pe||up?[low?'Low ends together':'High ends together',low?'High ends together':'Low ends together']:pe.b[0]>pe.a[0]?['Left ends together','Right ends together']:['Right ends together','Left ends together'];
+      h+=`<div class="two">${sel('Lined up','j.align',{center:'Centered',start:ends[0],end:ends[1]},jn.align)}${fld('Slide along the edge','j.off','len',len(jn.off),lim(-1e6,1e6))}</div>`;
+      if(pe&&pe.plumb)h+=fld('Corner, degrees: 90 outside, -90 inside','j.bend','num',jn.bend,lim(-180,180));
+      h+=`<button class="sb" data-act="unstitch">Unstitch</button> <button class="sb" data-act="tab" data-v="roof">Show on the roof</button>`;
+    }else if(S.open.roof)h+=`<p class="hint">Facets are stitched together on the <button class="sb" data-act="tab" data-v="roof">Roof</button> tab: click one edge, then the edge it meets.</p>`;
   }
   $('#inputs').innerHTML=h;
   markBad();
@@ -1823,13 +2204,15 @@ function markBad(){
 let lastTx=null,typingPop=false;
 function renderMain(keepTx){
   const f=curF(),L=f&&R.L.get(f.id),tab=S.tab;
-  for(const b of ['layout','compare','cut','qty','warn'])$(`#tabs [data-tab="${b}"]`).className=b===tab?'on':'';
+  for(const b of ['layout','roof','compare','cut','qty','warn'])$(`#tabs [data-tab="${b}"]`).className=b===tab?'on':'';
   $('#tabs [data-tab="warn"]').innerHTML='Warnings'+(R.warn.length?`<u>${R.warn.length}</u>`:'');
-  $('#stage').hidden=tab!=='layout';$('#pane').hidden=tab==='layout';
-  $('#stage').style.display=tab==='layout'?'':'none';
+  const drawn=tab==='layout'||tab==='roof';
+  $('#stage').hidden=!drawn;$('#pane').hidden=drawn;
+  $('#stage').style.display=drawn?'':'none';$('#cv').setAttribute('class',tab==='roof'&&S.roof3d?'orbit':'');
   $('#edgePop').hidden=true;
-  if(tab!=='layout'){$('#info').innerHTML='';$('#pane').innerHTML=tab==='compare'?comparisonHTML(L):tab==='cut'?cutHTML():tab==='qty'?qtyHTML():warnHTML();return;}
+  if(!drawn){$('#info').innerHTML='';$('#pane').innerHTML=tab==='compare'?comparisonHTML(L):tab==='cut'?cutHTML():tab==='qty'?qtyHTML():warnHTML();return;}
   const st=$('#stage'),w=st.clientWidth||900,h=st.clientHeight||600;
+  if(tab==='roof'){renderRoof(w,h);return;}
   if(!L){$('#info').innerHTML='Add a facet to start.';$('#cv').innerHTML='';return;}
   const q=L.q,plan=facetPlan(L,w,h,{tx:keepTx}),nw=L.warn.length;
   lastTx=plan.tx;
@@ -1864,6 +2247,75 @@ function renderMain(keepTx){
     pop.style.left=Math.max(6,Math.min(w-220,S.edgeXY[0]))+'px';pop.style.top=Math.max(6,Math.min(h-180,S.edgeXY[1]))+'px';pop.hidden=false;
   }
 }
+// ---- the roof tab ---------------------------------------------------------------------
+// The view and a half-made stitch belong to the screen, not the project.
+let roofDrag=null,roofHits=[],roofTx=null;
+const roofGhost=()=>{
+  const d=roofDrag;if(!d||!d.moved||S.roof3d)return '';
+  const roof=roofNow(),kid=roof.solids.get(d.id);let pts=d.pts.map(p=>[p[0]+d.dx,p[1]+d.dy]);
+  if(d.over){
+    const par=roof.solids.get(d.over.id),pe=par.edges[d.over.i],ke=kid.edges[d.over.own],at=seatFacet(par,roof.at.get(d.over.id),kid,joinOf({own:ke.i,edge:pe.i,align:defaultAlign(pe,ke)}));
+    pts=kid.pts.map(p=>roofTx.put(toWorld(at,p)));
+  }
+  return `<polygon points="${pts.map(p=>n2(p[0])+','+n2(p[1])).join(' ')}" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="1.5" pointer-events="none"/>`;
+};
+function renderRoof(w,h){
+  const roof=roofNow(),d3=!!S.roof3d,pk=S.pick,pf=pk&&P.facets.find(f=>f.id===pk.id),pe=pf&&roof.edges.has(pk.id)&&roof.edges.get(pk.id)[pk.i];
+  if(!pe)S.pick=null;
+  const plan=roofPlan(roof,w,h,{az:d3?S.az:0,el:d3?S.el:90,sel:S.t==='facet'?S.f:null,open:true,ids:true});
+  roofHits=plan.hits;roofTx=plan.tx;
+  const btn=(act,label,on,title='')=>`<button data-act="${act}"${on?' class="on"':''} title="${title}">${label}</button>`,run=v=>fmtRun(v);
+  const loose=roof.groups.filter(g=>g.ids.length===1).length,joined=roof.groups.length&&roof.groups[0].ids.length>1;
+  let msg=pe?`<b>${esc(pf.mark)} edge ${pk.i+1}, ${EDGE[pe.type].toLowerCase()} ${fmtLen(pe.len)}.</b> Now click the edge it meets. <button class="sb" data-act="cancelPick">Cancel</button>`
+    :!roof.groups.length?'Add a facet to start.':roof.groups.length===1&&!joined?'Add the facets that meet this one, then stitch them together here.'
+    :`${joined?`<b>${P.facets.length-loose}</b> of ${P.facets.length} facets stitched`:'No facets are stitched yet'}${roof.open.size?` · ${roof.open.size} open ridge, hip or valley edge${roof.open.size>1?'s':''} (dashed)`:' · every ridge, hip and valley is closed'}. ${d3?'Drag to turn the view. ':'Drag a facet onto the edge it meets, or '}${d3?'Click':'click'} one edge and then the other.`;
+  const fit=roof.notes.length?`<details class="fit"${S.fitOpen!==false?' open':''}><summary>${roof.notes.length} to check</summary><ul class="wl">${roof.notes.map(n=>`<li><a data-act="sel" data-t="facet" data-id="${esc(n.fid)}">${esc(n.mark)}</a><span>${esc(n.m)}</span></li>`).join('')}</ul></details>`:'';
+  $('#info').innerHTML=`<div class="rbar"><span class="seg">${btn('roofPlan','Plan',!d3)}${btn('roof3d','3D',d3)}</span><button class="sb" data-act="autoStitch" title="Join facets whose edges match in type, length and rise">Auto-stitch</button><button class="sb" data-act="turnRoof" title="Turn the selected facet, with everything stitched to it">Turn 90°</button></div><div>${msg}</div>${joined?`<div>Trim, shared edges counted once: ${esc(trimText(roof.trim,run))}</div>`:''}${fit}`;
+  let hs='';
+  // Facets are laid down back to front with their edges, so a click finds the nearest one.
+  for(const q of plan.hits){
+    hs+=`<polygon class="rf" data-rf="${esc(q.id)}" points="${q.pts.map(p=>n2(p[0])+','+n2(p[1])).join(' ')}"/>`;
+    for(const e of q.edges){
+      const k=roof.edges.get(q.id)[e.i],on=pk&&pk.id===q.id&&pk.i===e.i,like=pe&&!on&&pk.id!==q.id&&meets(pe.type,k.type)&&Math.abs(pe.len-k.len)<=Math.max(1,0.005*k.len)&&!roof.met.has(q.id+':'+e.i);
+      hs+=`<line class="eh${on?' on':like?' like':''}" data-rf="${esc(q.id)}" data-re="${e.i}" x1="${n2(e.a[0])}" y1="${n2(e.a[1])}" x2="${n2(e.b[0])}" y2="${n2(e.b[1])}"><title>${esc(P.facets.find(f=>f.id===q.id).mark)} edge ${e.i+1}: ${EDGE[e.type]} ${esc(fmtLen(k.len))}</title></line>`;
+    }
+  }
+  $('#cv').setAttribute('viewBox',`0 0 ${w} ${h}`);
+  $('#cv').innerHTML=planSVG(plan.ops)+hs+roofGhost();
+}
+// The first edge picked waits for the second. Returns true when the project changed.
+function pickEdge(id,i){
+  const p=S.pick;
+  if(!p||p.id===id){S.pick=p&&p.i===i?null:{id,i};return false;}
+  S.pick=null;
+  // Of two loose facets the later one moves, so the first facet of a roof stays as it is drawn.
+  const at=q=>P.facets.findIndex(f=>f.id===q);
+  return at(p.id)<at(id)?joinEdges(id,i,p.id,p.i):joinEdges(p.id,p.i,id,i);
+}
+function joinEdges(a,ai,b,bi){
+  const r=stitch(P,roofNow(),a,ai,b,bi);
+  if(typeof r==='string'){toast(r);return false;}
+  S.f=r.moved;S.pk=pkgOf(curF()).id;S.t='facet';S.open.roof=true;
+  return true;
+}
+function selectFacet(id){S.f=id;S.pk=pkgOf(curF()).id;S.t='facet';S.edge=null;}
+// What a dragged facet would join if it were let go here: the nearest edge under the pointer,
+// and the edge of its own that fits it best.
+function dropTarget(id,x,y){
+  const roof=roofNow(),kid=roof.solids.get(id);let best=null;
+  for(const q of roofHits){
+    if(q.id===id)continue;
+    for(const e of q.edges){
+      const dx=e.b[0]-e.a[0],dy=e.b[1]-e.a[1],l=dx*dx+dy*dy;if(l<1)continue;
+      const t=Math.max(0,Math.min(1,((x-e.a[0])*dx+(y-e.a[1])*dy)/l)),d=Math.hypot(x-e.a[0]-t*dx,y-e.a[1]-t*dy);
+      // Two facets already stitched share the line; the open one of the pair is the one meant.
+      const far=d+(roof.met.has(q.id+':'+e.i)?4:0);
+      if(d<=18&&(!best||far<best.far)){const own=bestEdge(kid,roof.solids.get(q.id).edges[e.i]);if(own)best={far,id:q.id,i:e.i,own:own.i};}
+    }
+  }
+  return best;
+}
+
 // Keep comparison results out of the document and invalidate them on any
 // change that replaces the selected layout, including live preview and undo.
 let comparison=null,priority='lf';
@@ -1996,7 +2448,7 @@ function loadProject(raw,t){
   const candidate=checkProject(raw);
   try{analyzeProject(candidate,layoutCache);}catch(e){throw new Error('That project could not be laid out, so it was not opened.');}
   P=candidate;
-  S.pk=P.packages[0].id;S.f=null;S.t=t||(P.facets.length?'facet':'package');S.edge=null;undo=[];redo=[];last=ser();refresh();autosave();
+  S.pk=P.packages[0].id;S.f=null;S.t=t||(P.facets.length?'facet':'package');S.edge=null;S.pick=null;undo=[];redo=[];last=ser();refresh();autosave();
 }
 function step(from,to){if(!from.length)return;to.push(last);last=from.pop();P=JSON.parse(last);refresh();autosave();}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toastT);toastT=setTimeout(()=>{t.className='';},3400);}
@@ -2113,7 +2565,7 @@ function applyField(el){
   else if(root==='o'){if(v==null)delete f.ov[ks[0]];else f.ov[ks[0]]=v;}
   else if(b==='k.prefix')pk.prefix=v.trim().slice(0,3);
   else{
-    let o={p:P,u:P.units,c:P.coil,k:pk,d:P.def,f,y:f&&f.layout,m:f&&f.params,q:curProf()}[root];
+    let o={p:P,u:P.units,c:P.coil,k:pk,d:P.def,f,y:f&&f.layout,m:f&&f.params,j:f&&f.join,q:curProf()}[root];
     for(const kk of ks.slice(0,-1))o=o[kk];
     o[ks[ks.length-1]]=v;
   }
@@ -2172,10 +2624,12 @@ function mirrorFacet(c){
 }
 function copyFacet(mirror){
   const f=curF(),pk=pkgOf(f),c=JSON.parse(JSON.stringify(f));
-  c.id='f'+P.seq++;c.mark=nextMark(P,c.kind);
+  c.id='f'+P.seq++;c.mark=nextMark(P,c.kind);c.join=null;c.turn=0;
   if(mirror){mirrorFacet(c);if(c.name)c.name+=' (mirror)';}
   P.facets.push(c);pk.facetIds.splice(pk.facetIds.indexOf(f.id)+1,0,c.id);S.f=c.id;
 }
+// What hung from a facet that is going stays as it stood.
+function letGo(ids){const roof=roofNow();for(const f of P.facets)if(f.join&&ids.includes(f.join.to))unstitch(f,roof);}
 function moveFacet(dn){
   const ids=curPk().facetIds,i=ids.indexOf(S.f),j=i+dn;
   if(i<0||j<0||j>=ids.length)return false;
@@ -2197,14 +2651,14 @@ const ACT={
   addPackage(){const k={id:'k'+P.seq++,name:'Package '+(P.packages.length+1),prefix:'',extraPanels:0,facetIds:[]};P.packages.push(k);S.pk=k.id;S.t='package';},
   delPackage(){
     const k=curPk(),n=k.facetIds.length;if(P.packages.length<2||(n&&!confirm(`Delete ${k.name} and its ${n} facet${n>1?'s':''}?`)))return false;
-    P.facets=P.facets.filter(f=>!k.facetIds.includes(f.id));P.packages=P.packages.filter(x=>x!==k);S.t='package';
+    letGo(k.facetIds);P.facets=P.facets.filter(f=>!k.facetIds.includes(f.id));P.packages=P.packages.filter(x=>x!==k);S.t='package';
   },
   addFacet(el){const k=P.packages.find(x=>x.id===(el&&el.dataset.id))||curPk(),fs=facetsOf(k),kind=fs.length&&fs.every(f=>f.kind==='wall')?'wall':'roof';S.pk=k.id;S.f=newFacet(P,k,{kind}).id;S.t='facet';},
   dupFacet(){copyFacet(false);},mirFacet(){copyFacet(true);},
-  delFacet(){const f=curF();P.facets=P.facets.filter(x=>x!==f);for(const k of P.packages)k.facetIds=k.facetIds.filter(x=>x!==f.id);},
+  delFacet(){const f=curF();letGo([f.id]);P.facets=P.facets.filter(x=>x!==f);for(const k of P.packages)k.facetIds=k.facetIds.filter(x=>x!==f.id);},
   upFacet(){return moveFacet(-1);},downFacet(){return moveFacet(1);},
   addRow(){const f=curF();if(f.custom==='walk')f.walk.push({len:60,turn:90});else{const a=f.pts[f.pts.length-1],b=f.pts[0];f.pts.push([(a[0]+b[0])/2,(a[1]+b[1])/2]);}},
-  delRow(el){const f=curF(),i=+el.dataset.i,list=f.custom==='walk'?f.walk:f.pts;if(list.length<=3)return false;list.splice(i,1);f.edges.splice(i,1);},
+  delRow(el){const f=curF(),i=+el.dataset.i,list=f.custom==='walk'?f.walk:f.pts;if(list.length<=3)return false;list.splice(i,1);f.edges.splice(i,1);shiftJoins(P,f,i,-1);},
   addOpen(){curF().openings.push({x:36,y:36,w:36,h:48,sides:newSides()});S.open.op=true;},
   delOpen(el){curF().openings.splice(+el.dataset.i,1);},
   cloneProfile(){const q=curProf(),c={...q,id:'p'+P.seq++,name:q.name+' (copy)',mfr:q.mfr.replace(/^Generic starter, verify with manufacturer$/,'')};P.profiles.push(c);S.prof=c.id;},
@@ -2235,12 +2689,26 @@ const ACT={
   },
   cutView(el){S.cut=el.dataset.v;renderMain();return false;},
   closeEdge(){S.edge=null;renderMain();return false;},
+  roofPlan(){S.roof3d=false;renderMain();return false;},
+  roof3d(){S.roof3d=true;renderMain();return false;},
+  cancelPick(){S.pick=null;renderMain();return false;},
+  autoStitch(){
+    const n=autoStitch(P,R);S.pick=null;
+    toast(n?`Stitched ${n} edge${n>1?'s':''}. Check the result against the job.`:'Nothing more matches by type, length and rise. Click two edges to stitch them.');
+    return n>0;
+  },
+  unstitch(){const f=curF();if(!f||!f.join)return false;unstitch(f,roofNow());},
+  // The facet everything else in the group hangs from is the one that is turned.
+  turnRoof(){
+    const roof=roofNow(),p=roof.at.get(S.f),f=p&&P.facets.find(x=>x.id===p.g);if(!f)return false;
+    f.turn=(f.turn+90)%360;
+  },
 };
 function onAct(e){
   const el=e.target.closest&&e.target.closest('[data-act]');if(!el)return;
   if(ACT[el.dataset.act](el)!==false)changed();
 }
-for(const id of ['#tree','#inputs','#pane','#edgePop'])$(id).addEventListener('click',onAct);
+for(const id of ['#tree','#inputs','#info','#pane','#edgePop'])$(id).addEventListener('click',onAct);
 const onTab=e=>{const t=e.target.closest&&e.target.closest('[data-tab]');if(t){S.tab=t.dataset.tab;renderMain();}};
 $('#tabs').addEventListener('click',onTab);$('#info').addEventListener('click',onTab);
 $('#panes').addEventListener('click',e=>{const p=e.target.dataset&&e.target.dataset.pane;if(p){document.body.dataset.pane=p;renderMain();}});
@@ -2256,7 +2724,7 @@ cv.addEventListener('pointerdown',e=>{
     f.pts.splice(i,0,[(a[0]+b[0])/2,(a[1]+b[1])/2]);
     while(f.edges.length<f.pts.length-1)f.edges.push({type:null,allow:null});
     // The new corner splits edge m in two; both halves keep what that edge was.
-    f.edges.splice(i,0,{...(f.edges[+d.m]||{type:null,allow:null})});moved=true;
+    f.edges.splice(i,0,{...(f.edges[+d.m]||{type:null,allow:null})});shiftJoins(P,f,i,1);moved=true;
   }
   S.edge=null;drag={i,tx:lastTx,moved,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);e.preventDefault();
 });
@@ -2271,11 +2739,42 @@ cv.addEventListener('pointermove',e=>{
   f.pts[drag.i]=[x,y];drag.moved=true;
   compute();renderMain(drag.tx);
 });
+// On the roof a press that does not move is a click, on an edge or a facet. One that does turns
+// the 3D view, or on the plan carries the facet to the edge it is to be stitched to. The capture
+// sends every later event to the drawing itself, so what was pressed is kept from the start.
+cv.addEventListener('pointerdown',e=>{
+  if(S.tab!=='roof'||roofDrag)return;
+  const d=e.target.dataset||{},hit=roofHits.find(q=>q.id===d.rf);
+  roofDrag={id:d.rf,i:d.re==null?null:+d.re,pts:hit?hit.pts:[],x:e.clientX,y:e.clientY,az:S.az,el:S.el,dx:0,dy:0,moved:false,over:null};
+  cv.setPointerCapture(e.pointerId);e.preventDefault();
+});
+cv.addEventListener('pointermove',e=>{
+  const d=roofDrag;if(!d)return;
+  d.dx=e.clientX-d.x;d.dy=e.clientY-d.y;
+  if(!d.moved&&Math.hypot(d.dx,d.dy)<4)return;
+  d.moved=true;
+  if(S.roof3d){S.az=((d.az-d.dx*0.4)%360+360)%360;S.el=Math.max(8,Math.min(89,d.el+d.dy*0.3));}
+  else if(d.id&&roofNow().groups.length){const r=cv.getBoundingClientRect();d.over=dropTarget(d.id,e.clientX-r.left,e.clientY-r.top);}
+  else return;
+  renderMain();
+});
+cv.addEventListener('pointerup',()=>{
+  const d=roofDrag;if(!d)return;roofDrag=null;
+  if(d.moved){
+    if(d.over&&joinEdges(d.id,d.over.own,d.over.id,d.over.i))changed();else renderMain();
+    return;
+  }
+  if(!d.id){S.pick=null;renderMain();return;}
+  if(d.i==null){selectFacet(d.id);refresh();}
+  else if(pickEdge(d.id,d.i))changed();
+  else renderMain();
+});
+cv.addEventListener('pointercancel',()=>{if(roofDrag){roofDrag=null;renderMain();}});
 const endDrag=()=>{if(!drag)return;const m=drag.moved;drag=null;if(m)changed();};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 cv.addEventListener('dblclick',e=>{
   const d=e.target.dataset||{},f=curF();if(d.v==null||!f||f.pts.length<=3)return;
-  f.pts.splice(+d.v,1);f.edges.splice(+d.v,1);changed();
+  f.pts.splice(+d.v,1);f.edges.splice(+d.v,1);shiftJoins(P,f,+d.v,-1);changed();
 });
 cv.addEventListener('click',e=>{
   const d=e.target.dataset||{};if(d.edge==null)return;
@@ -2353,6 +2852,7 @@ window.addEventListener('keydown',e=>{
   // Chrome opens its own help in a new tab. Help is the toolbar button, and while it is open
   // no shortcut here reaches the project behind it, nor falls through to the browser's own.
   if(e.key==='F1'){e.preventDefault();return;}
+  if(e.key==='Escape'&&S.pick){S.pick=null;if(S.tab==='roof')renderMain();return;}
   if(!(e.ctrlKey||e.metaKey))return;
   const k=e.key.toLowerCase(),typing=/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||'');
   const c=k==='s'?'save':k==='o'?'open':k==='p'?'print':!typing&&k==='z'?(e.shiftKey?'redo':'undo'):!typing&&k==='y'?'redo':null;
@@ -2360,7 +2860,7 @@ window.addEventListener('keydown',e=>{
 });
 // A phone's keyboard opening is a resize as well, and the popup's field has to outlive it.
 window.addEventListener('resize',()=>{
-  if(S.tab!=='layout')return;
+  if(S.tab!=='layout'&&S.tab!=='roof')return;
   const a=document.activeElement;typingPop=!!(a&&a.closest&&a.closest('#edgePop'));renderMain();typingPop=false;
 });
 window.addEventListener('afterprint',()=>{$('#print').innerHTML='';});
