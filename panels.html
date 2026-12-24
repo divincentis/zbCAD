@@ -1647,6 +1647,8 @@ function roofView(az,el){
   const ca=Math.cos(az*DEG),sa=Math.sin(az*DEG),ce=el>=90?0:Math.cos(el*DEG),se=el>=90?1:Math.sin(el*DEG);
   return {flat:el>=90,eye:[-sa*ce,-ca*ce,se],see:p=>[p[0]*ca-p[1]*sa,(p[0]*sa+p[1]*ca)*se+p[2]*ce]};
 }
+// A drag takes hold of the near side of the roof, so that side goes the way the finger does.
+const orbit=(az,el,dx,dy)=>({az:((az+dx*0.4)%360+360)%360,el:Math.max(8,Math.min(89,el+dy*0.3))});
 // Back to front. Flat facets that do not pass through each other can always be put in order by
 // asking, of each pair, whether one lies wholly behind the other's plane; the distance to the
 // middle of each only settles the pairs that question leaves open.
@@ -2753,7 +2755,7 @@ cv.addEventListener('pointermove',e=>{
   d.dx=e.clientX-d.x;d.dy=e.clientY-d.y;
   if(!d.moved&&Math.hypot(d.dx,d.dy)<4)return;
   d.moved=true;
-  if(S.roof3d){S.az=((d.az-d.dx*0.4)%360+360)%360;S.el=Math.max(8,Math.min(89,d.el+d.dy*0.3));}
+  if(S.roof3d)Object.assign(S,orbit(d.az,d.el,d.dx,d.dy));
   else if(d.id&&roofNow().groups.length){const r=cv.getBoundingClientRect();d.over=dropTarget(d.id,e.clientX-r.left,e.clientY-r.top);}
   else return;
   renderMain();
