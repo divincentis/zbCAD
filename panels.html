@@ -36,6 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bar button{background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 8px;cursor:pointer}
 .bar button:hover{background:var(--sel);border-color:var(--rule2)}
 .bar button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.brand .ver{margin-left:8px;font-size:11px;font-weight:400;color:var(--muted)}
 #panes{display:none}
 #work{flex:1;display:grid;grid-template-columns:224px 336px minmax(0,1fr);min-height:0}
 #tree,#inputs{overflow:auto;border-right:1px solid var(--rule2);background:var(--panel)}
@@ -186,7 +187,7 @@ menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;f
 </head>
 <body data-pane="inputs">
 <header class="bar" id="toolbar">
-  <div class="brand"><a href="/">zbCAD</a><span class="sep">/</span>Metal Panel Layout</div>
+  <div class="brand"><a href="/">zbCAD</a><span class="sep">/</span>Metal Panel Layout<span class="ver" id="ver"></span></div>
   <div class="grp"><span>File</span>
     <button data-cmd="new" title="Start an empty project">New</button>
     <button data-cmd="open" title="Open a saved project .json (Ctrl+O)">Open</button>
@@ -275,6 +276,8 @@ menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;f
 // test hook. All lengths are decimal inches internally; rounding happens only at
 // display and when a cut length is ordered. x runs along the eave, y up the slope.
 // ---------------------------------------------------------------------------
+// The release, as date and build of the day. Set by src/tools/bump-panels.mjs, not by hand.
+const APP_VERSION='2026-12-24.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const EPS=1e-6,MM=25.4,DEG=Math.PI/180;
@@ -297,13 +300,15 @@ function parseLen(str,bare){
   // What a bare number is worth. A sum is made of bare numbers as much as a single figure is.
   const k={in:1,ft:12,mm:1/MM}[bare||P.units.bare];
   if(s[0]==='=')return calc(s.slice(1))*k;
-  const m=s.match(/^(-?\d*\.?\d+)\s*(mm|cm|m)$/);
+  // A sign or a unit mark with no figure is a length half typed, not a zero.
+  if(!/\d/.test(s))return NaN;
+  const m=s.match(/^(-?(?:\d+\.?\d*|\.\d+))\s*(mm|cm|m)$/);
   if(m)return m[1]*{mm:1,cm:10,m:1000}[m[2]]/MM;
   s=s.replace(/feet|foot|ft\.?/g,"'").replace(/inches|inch|in\.?/g,'"').replace(/[’′]/g,"'").replace(/[”″]/g,'"');
   let neg=false;if(s[0]==='-'){neg=true;s=s.slice(1).trim();}
   const num=t=>{
     t=t.trim();if(!t)return 0;
-    if(/^\d*\.?\d+$/.test(t))return +t;
+    if(/^(\d+\.?\d*|\.\d+)$/.test(t))return +t;
     const f=t.match(/^(?:(\d+)[\s-]+)?(\d+)\/(\d+)$/);
     return f&&+f[3]?+(f[1]||0)+f[2]/f[3]:NaN;
   };
@@ -820,11 +825,21 @@ function resolveGeometry(f,e){
   // Every other side moves by its own allowance: a positive one on a side that pushes the metal
   // past the line closes the opening up, and on one that cuts the metal back opens it out.
   // bb's order is left, right, bottom, top; the sides' is bottom, right, top, left.
+  // The edge an opening's side lies hard against is often not at the facet's own extreme: a door
+  // on the upper step of a stepped wall. The whole side has to be on it, or there is metal beyond.
+  const against=(b,i)=>{
+    const [p,q,lo,hi]=i<2?['x1','x2',b[2],b[3]]:['y1','y2',b[0],b[1]],[s,t]=i<2?['y1','y2']:['x1','x2'];
+    const on=edges.filter(ed=>Math.abs(ed[p]-b[i])<0.01&&Math.abs(ed[q]-b[i])<0.01).map(ed=>({ed,run:Math.min(hi,Math.max(ed[s],ed[t]))-Math.max(lo,Math.min(ed[s],ed[t]))})).filter(o=>o.run>0.01);
+    if(!on.length||on.reduce((a,o)=>a+o.run,0)<hi-lo-0.02)return null;
+    const far=on.reduce((a,o)=>o.ed.d>a.ed.d?o:a).ed;
+    return far[p]-SIGN[i]*far.d;
+  };
   const SIDE_OF=[3,1,0,2],SIGN=[1,-1,1,-1],shut=[],astray2=[],cut=[],cutRow=[];
   holes.forEach((r,h)=>{
     const b=bb(r),v=[0,1,2,3].map(i=>{
       const sd=sides[h][SIDE_OF[i]];
-      if(Math.abs(b[i]-bp[i])<0.01){sd.on=true;sd.d=0;return bo[i];}
+      const at=against(b,i)??(Math.abs(b[i]-bp[i])<0.01?bo[i]:null);
+      if(at!=null){sd.on=true;sd.d=0;return at;}
       return b[i]+SIGN[i]*sd.d;
     });
     if(v[1]-v[0]<0.01||v[3]-v[2]<0.01){shut.push(rows[h]);return;}
@@ -851,8 +866,13 @@ function intersectStrips(L){
   const rings=[off,...cut].map(r=>r.map(p=>rot(p,th))),slant=[];
   for(const r of rings)r.forEach((p,i)=>{const c=r[(i+1)%r.length];if(Math.abs(c[0]-p[0])>EPS)slant.push({x1:p[0],y1:p[1],x2:c[0],y2:c[1],xl:Math.min(p[0],c[0]),xr:Math.max(p[0],c[0])});});
   // Strips stop at the roof's own width. Where an eave overhang meets a hip the metal's corner
-  // pokes an inch past it, and without this that corner would become a strip of its own.
-  const xs0=rings[0].map(p=>p[0]),xr=pts.map(p=>rot(p,th)[0]),xmin=Math.max(Math.min(...xs0),Math.min(...xr)),xmax=Math.min(Math.max(...xs0),Math.max(...xr));
+  // pokes an inch past it, and without this that corner would become a strip of its own. A side
+  // moved out by its own allowance is another matter: the strips go out as far as that side does,
+  // which is where the outline would reach with the overhangs at the panel ends left off.
+  const xs0=rings[0].map(p=>p[0]),xr=pts.map(p=>rot(p,th)[0]);
+  const isSide=ed=>{const [ux,uy]=rot([ed.ux,ed.uy],th);return Math.abs(ux)<1e-6||(Math.abs(uy)>1e-6&&ed.type!=='eave'&&ed.type!=='base');};
+  if(L.edges.some(ed=>ed.d>EPS&&isSide(ed)))xr.push(...offsetPoly(pts,L.edges.map(ed=>isSide(ed)?ed:{...ed,d:Math.min(ed.d,0)})).map(p=>rot(p,th)[0]));
+  const xmin=Math.max(Math.min(...xs0),Math.min(...xr)),xmax=Math.min(Math.max(...xs0),Math.max(...xr));
   if((xmax-xmin)/W>4000){error('strips','That is more than 4,000 strips on one facet. Check the coverage width.');return [];}
   const vx=[...new Set(rings.flat().map(p=>p[0]))].sort((a,b)=>a-b),runs=[];
   // Between two neighboring corner positions no edge starts or ends, so the metal inside a
@@ -1496,15 +1516,18 @@ function assembleRoof(project,analysis,only){
   const met=new Set(),seams=[],trim={},notes=[],edges=new Map(),key=(id,i)=>id+':'+i;
   const name=(id,e)=>`${byId.get(id).mark} edge ${e.i+1} (${EDGE[e.type].toLowerCase()})`,fm=v=>unitLength(v,project.units);
   const note=(id,m)=>notes.push({fid:id,mark:byId.get(id).mark,m});
+  // Trim is for what is stitched and can be ordered: not a facet standing on its own, nor one
+  // whose errors keep it out of the totals.
+  const counted=id=>at.has(id)&&!solids.get(id).L.errors.length;
   for(const g of groups)for(const id of g.ids){
     const list=solids.get(id).edges.map(e=>worldEdge(at.get(id),e));edges.set(id,list);
-    for(const e of list)trim[e.type]=(trim[e.type]||0)+e.len/12;
+    if(g.ids.length>1&&counted(id))for(const e of list)trim[e.type]=(trim[e.type]||0)+e.len/12;
   }
   for(const g of groups)g.ids.forEach((a,i)=>g.ids.slice(i+1).forEach(b=>{
     for(const ea of edges.get(a))for(const eb of edges.get(b)){
       const s=seamOf(ea,eb);if(!s)continue;
       met.add(key(a,ea.i));met.add(key(b,eb.i));seams.push({a,ai:ea.i,b,bi:eb.i,type:ea.type,...s});
-      if(ea.type===eb.type&&(SHARED[ea.type]||ea.type==='corner'))trim[ea.type]-=s.len/12;
+      if(ea.type===eb.type&&(SHARED[ea.type]||ea.type==='corner')){if(counted(a)&&counted(b))trim[ea.type]-=s.len/12;}
       else if(SHARED[ea.type]&&SHARED[eb.type])note(b,`${name(a,ea)} and ${name(b,eb)} are one seam with two types.`);
       if(s.gap>SEAM_FIT)note(b,`${name(a,ea)} and ${name(b,eb)} are ${fm(s.gap)} apart where they should meet. Check the dimensions and pitches.`);
     }
@@ -1634,11 +1657,35 @@ function stitchFrom(project,analysis,first){
   }
   return done;
 }
-// Stitches name edges by number, so adding or removing a corner renumbers them.
+// Stitches and the panel direction name edges by number, so adding or removing a corner
+// renumbers them. Called once the corner has come or gone. Taking out corner i makes one edge of
+// the two that met there, and for the first corner that is the last edge.
 function shiftJoins(project,f,i,by){
-  const n=e=>by>0?(e>=i?e+1:e):(e>=i&&e>0?e-1:e);
+  const left=(f.custom==='walk'?f.walk:f.pts).length,n=e=>by>0?(e>=i?e+1:e):e<i?e:e>0?e-1:left-1;
+  f.layout.dirEdge=n(f.layout.dirEdge%(left-by));
   if(f.join)f.join.own=n(f.join.own);
   for(const o of project.facets)if(o.join&&o.join.to===f.id)o.join.edge=n(o.join.edge);
+}
+// Which side of the facet each edge is, so that an edge can be followed when a template gains or
+// loses one. A custom perimeter's are read off the way they face, where only one faces that way.
+function edgeRoles(f){
+  if(f.template==='tri'||((f.template==='trap'||f.template==='angled')&&!(f.params.top>EPS)))return ['eave','right','left'];
+  if(f.template==='gable')return ['eave','right','topR','topL','left'];
+  if(f.template!=='custom')return ['eave','right','top','left'];
+  const pts=facetPts(f),o=signedArea(pts)>=0?1:-1;
+  const r=pts.map((p,i)=>{const q=pts[(i+1)%pts.length],nx=(q[1]-p[1])*o,ny=(p[0]-q[0])*o;return Math.abs(nx)>Math.abs(ny)?(nx>0?'right':'left'):ny>0?'top':'eave';});
+  return r.map(v=>r.filter(x=>x===v).length>1?null:v);
+}
+// Take the stitches and the panel direction from the old edge numbers to the new. to[i] is what
+// edge i has become, or -1. A stitch whose edge is gone is let go where it stood (`roof` is the
+// roof before the change), and panels that ran along one run along the eave instead.
+function followEdges(project,f,to,roof){
+  const gone=[],y=f.layout,own=f.join?to[f.join.own]:null,d=to[y.dirEdge%to.length];
+  if(own>=0&&f.join)f.join.own=own;else if(f.join)gone.push(f);
+  for(const o of project.facets)if(o.join&&o.join.to===f.id){if(to[o.join.edge]>=0)o.join.edge=to[o.join.edge];else gone.push(o);}
+  for(const o of gone)unstitch(o,roof);
+  y.dirEdge=d>=0?d:0;
+  if(gone.length)toast(`Unstitched ${gone.map(o=>o.mark).join(', ')}: the edge it was stitched along is gone.`);
 }
 
 // ---- the roof drawing --------------------------------------------------------------------
@@ -1832,7 +1879,7 @@ function reportSheets(date,only,project,analysis){
   const T=(x,yy,s,o={})=>pg.ops.push({k:'text',x,y:yy,s:String(s),size:9,...o});
   const rule=(yy,xa=M,xb=PW-M,lw=0.5)=>pg.ops.push({k:'line',x1:xa,y1:yy,x2:xb,y2:yy,stroke:'rule',lw});
   // Every sheet is signed top right: the mark, the name, and where the tool lives.
-  const TAG='Metal Panel Layout · zbcad.com',BX=PW-M-textW(TAG,7.5)-8-textW('zbCAD',11)*1.06-16,BY=M-2;
+  const TAG=`Metal Panel Layout v${APP_VERSION} · zbcad.com`,BX=PW-M-textW(TAG,7.5)-8-textW('zbCAD',11)*1.06-16,BY=M-2;
   const brand=()=>{
     pg.ops.push({k:'poly',pts:[[BX,BY],[BX+12,BY],[BX+12,BY+12],[BX,BY+12]],fill:'ink'});
     for(const [a,b,c,d] of [[9,10,23,10],[23,10,9,22],[9,22,23,22]])pg.ops.push({k:'line',x1:BX+a*0.375,y1:BY+b*0.375,x2:BX+c*0.375,y2:BY+d*0.375,stroke:'bg',lw:1});
@@ -1908,7 +1955,8 @@ function reportSheets(date,only,project,analysis){
     sub(left+'Seen from above, stitched from the facets. Slopes are foreshortened by their pitch; take lengths from the facet sheets.',8);
     pg.ops.push(...roofPlan(roof,PW-2*M,BOT-y,{groups:whole,units:u,x:M,y,margin:40,ids:true}).ops);
     page('Roof in 3D');
-    const text=[`Trim on the stitched roof, each shared ridge, hip and valley counted once: ${trimText(roof.trim,run)}.`,...roof.notes.slice(0,8).map(n=>'Check: '+n.m),roof.notes.length>8&&`And ${roof.notes.length-8} more to check.`].filter(Boolean);
+    const omit=whole.flatMap(g=>g.ids).filter(id=>roof.solids.get(id).L.errors.length).map(id=>P.facets.find(f=>f.id===id).mark),trim=trimText(roof.trim,run);
+    const text=[trim&&`Trim on the stitched roof, each shared ridge, hip and valley counted once: ${trim}.`,omit.length&&`Left out of the trim, as they are of the order, until their errors are fixed: ${omit.join(', ')}.`,...roof.notes.slice(0,8).map(n=>'Check: '+n.m),roof.notes.length>8&&`And ${roof.notes.length-8} more to check.`].filter(Boolean);
     const deep=text.reduce((a,l)=>a+wrapText(l,8.5,PW-2*M).length*11+4,0);
     pg.ops.push(...roofPlan(roof,PW-2*M,BOT-y-deep-8,{groups:whole,units:u,x:M,y,margin:14,az:S.az,el:S.el}).ops);
     y=BOT-deep+6;for(const l of text)sub(l);
@@ -2408,11 +2456,12 @@ function renderFoot(){
 // ---- state changes ----------------------------------------------------------------------
 let undo=[],redo=[],last='',asT;
 // The editor may already be previewing the next keystroke when this timer fires.
+let unsaved=false;
 function saveCommitted(){
-  try{if(last)localStorage.setItem('panels.autosave',last);}
+  try{if(last)localStorage.setItem('panels.autosave',last);unsaved=false;}
   catch(e){toast('Browser autosave failed. Save a project file to keep your changes.');}
 }
-function autosave(){clearTimeout(asT);asT=setTimeout(saveCommitted,400);}
+function autosave(){unsaved=true;clearTimeout(asT);asT=setTimeout(saveCommitted,400);}
 function refresh(){
   if(previewFrame){cancelAnimationFrame(previewFrame);previewFrame=0;}
   if(!P.packages.some(k=>k.id===S.pk))S.pk=P.packages[0].id;
@@ -2441,7 +2490,19 @@ function redrawSoon(gesture){owed=true;setTimeout(settle,gesture&&held?1000:0);}
 window.addEventListener('pointerdown',()=>{held=true;},true);
 window.addEventListener('keydown',()=>{held=false;},true);
 for(const t of ['pointerup','pointercancel'])window.addEventListener(t,()=>{held=false;if(owed)setTimeout(settle,0);},true);
-function commit(){undo.push(last);if(undo.length>200)undo.shift();redo=[];last=ser();autosave();}
+// A trapezoid whose ridge is taken down to nothing is a triangle, with one edge fewer. Its edges
+// are renumbered here and not as the length is typed, since 0'-6" is a zero on the way.
+function followRidges(){
+  if(!last||!P.facets.some(f=>f.template==='trap'||f.template==='angled'))return;
+  const was=JSON.parse(last);let roof;
+  for(const f of P.facets){
+    const o=was.facets.find(x=>x.id===f.id);if(!o||o.template!==f.template||f.template==='custom')continue;
+    const a=edgeRoles(o),b=edgeRoles(f);if(a.length===b.length)continue;
+    f.edges=b.map(r=>f.edges[a.indexOf(r)]||{type:null,allow:null});
+    followEdges(P,f,a.map(r=>b.indexOf(r)),roof||(roof=assembleRoof(was,analyzeProject(was,layoutCache))));
+  }
+}
+function commit(){followRidges();undo.push(last);if(undo.length>200)undo.shift();redo=[];last=ser();autosave();}
 function changed(){commit();refresh();}
 // The newcomer does not replace what is open until the engine has been through it. A file can
 // check out field by field and still be one the layout cannot draw, and finding that out
@@ -2456,11 +2517,18 @@ function step(from,to){if(!from.length)return;to.push(last);last=from.pop();P=JS
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toastT);toastT=setTimeout(()=>{t.className='';},3400);}
 // Keep whatever the facet already is when its template changes, so switching is a refinement
 // rather than a reset.
-function reshape(f,template){
-  const k=slopeK(f),pts=facetPts(f).map(p=>[p[0],p[1]/k]),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),m=f.params;
+function reshape(f,template,roof=roofNow()){
+  const from=f.template,roles=edgeRoles(f),k=slopeK(f),pts=facetPts(f).map(p=>[p[0],p[1]/k]),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),m=f.params;
+  // The outline is set down again from its own left end, and the openings go with it.
+  for(const o of f.openings){o.x=+(o.x-x0).toFixed(4);o.y=+(o.y-y0).toFixed(4);}
   if(template==='custom'){f.custom='xy';f.pts=pts.map(p=>[p[0]-x0,p[1]-y0]);}
-  else{m.w=Math.max(Math.max(...xs)-x0,1);m.h=Math.max(Math.max(...ys)-y0,1);m.top=Math.min(m.top,m.w);m.inset=m.apex=null;if(template==='gable'||template==='shed')m.h2=Math.max(m.h2,m.h+12);f.edges=[];}
+  else{m.w=Math.max(Math.max(...xs)-x0,1);m.top=Math.min(m.top,m.w);m.inset=m.apex=null;f.edges=[];
+    // A gable and a shed both have a low height and a high one, and they are the same two.
+    const two=t=>t==='gable'||t==='shed';
+    if(!two(from)||!two(template)){m.h=Math.max(Math.max(...ys)-y0,1);if(two(template))m.h2=Math.max(m.h2,m.h+12);}
+  }
   f.template=template;
+  if(template!=='custom'){const now=edgeRoles(f);followEdges(P,f,roles.map(r=>r==null?-1:now.indexOf(r)),roof);}
 }
 // Typing an edge's length on the drawing writes the facet's own inputs; nothing new is stored.
 // A length belongs to one input where the edge is level, so the question is only what gives
@@ -2544,9 +2612,9 @@ function applyField(el){
   else if(b==='f.kind'){
     if(f.kind===v)return;
     if(/^[RW]\d+$/.test(f.mark)){f.mark='';f.mark=nextMark(P,v);}
-    f.kind=v;f.edges=[];
+    const roof=roofNow();f.kind=v;f.edges=[];
     if(v==='wall'){f.inputMode='slope';f.pitch=null;}
-    if(!TEMPLATES[f.template][1].includes(v[0]))reshape(f,'rect');
+    if(!TEMPLATES[f.template][1].includes(v[0]))reshape(f,'rect',roof);
   }else if(b==='f.$pk'){pk.facetIds=pk.facetIds.filter(x=>x!==f.id);P.packages.find(k=>k.id===v).facetIds.push(f.id);S.pk=v;}
   else if(b==='f.custom'){
     if(f.custom===v)return;
@@ -2608,6 +2676,9 @@ function onCommit(e){
 for(const id of ['#inputs','#edgePop']){$(id).addEventListener('input',onType);$(id).addEventListener('change',onCommit);}
 function mirrorFacet(c){
   const m=c.params,pts=facetPts({...c,inputMode:'slope'}),x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),n=pts.length,blank={type:null,allow:null};
+  // A template is laid out again from its eave, so that is what its openings turn over about too,
+  // wherever a skew or an apex carries the outline past the end of it.
+  const across=c.template==='custom'?x0+x1:m.w;
   if(c.template==='trap')m.inset=m.inset==null?null:m.w-m.top-m.inset;
   if(c.template==='tri'||c.template==='gable')m.apex=m.apex==null?null:m.w-m.apex;
   if(c.template==='para')m.skew=-m.skew;
@@ -2618,7 +2689,7 @@ function mirrorFacet(c){
   const from=c.template==='custom'?pts.map((_,i)=>(2*n-2-i)%n):n===3?[0,2,1]:n===5?[0,4,3,2,1]:[0,3,2,1],y=c.layout;
   c.edges=from.map(i=>c.edges[i]||{...blank});
   y.dirEdge=Math.max(0,from.indexOf(y.dirEdge%n));
-  c.openings=c.openings.map(o=>({...o,x:x0+x1-o.x-o.w,sides:[0,3,2,1].map(j=>({...o.sides[j]}))}));
+  c.openings=c.openings.map(o=>({...o,x:across-o.x-o.w,sides:[0,3,2,1].map(j=>({...o.sides[j]}))}));
   if(y.start==='left'||y.start==='right')y.start=y.start==='left'?'right':'left';else y.offset=-y.offset;
   if(y.wind)y.wind=y.wind==='left'?'right':'left';
   y.angle=-y.angle;if(c.north!=null)c.north=-c.north;
@@ -2659,7 +2730,11 @@ const ACT={
   dupFacet(){copyFacet(false);},mirFacet(){copyFacet(true);},
   delFacet(){const f=curF();letGo([f.id]);P.facets=P.facets.filter(x=>x!==f);for(const k of P.packages)k.facetIds=k.facetIds.filter(x=>x!==f.id);},
   upFacet(){return moveFacet(-1);},downFacet(){return moveFacet(1);},
-  addRow(){const f=curF();if(f.custom==='walk')f.walk.push({len:60,turn:90});else{const a=f.pts[f.pts.length-1],b=f.pts[0];f.pts.push([(a[0]+b[0])/2,(a[1]+b[1])/2]);}},
+  addRow(){const f=curF();if(f.custom==='walk')f.walk.push({len:60,turn:90});else{
+    // It splits the last edge in two, and both halves keep what that edge was.
+    const n=f.pts.length,a=f.pts[n-1],b=f.pts[0];f.pts.push([(a[0]+b[0])/2,(a[1]+b[1])/2]);
+    if(f.edges[n-1])f.edges[n]={...f.edges[n-1]};
+  }},
   delRow(el){const f=curF(),i=+el.dataset.i,list=f.custom==='walk'?f.walk:f.pts;if(list.length<=3)return false;list.splice(i,1);f.edges.splice(i,1);shiftJoins(P,f,i,-1);},
   addOpen(){curF().openings.push({x:36,y:36,w:36,h:48,sides:newSides()});S.open.op=true;},
   delOpen(el){curF().openings.splice(+el.dataset.i,1);},
@@ -2718,8 +2793,11 @@ $('#panes').addEventListener('click',e=>{const p=e.target.dataset&&e.target.data
 // ---- the drawing: picking edges and dragging corners ------------------------------------------
 let drag=null;
 const cv=$('#cv');
+// The corners the last two presses landed on. The capture sends the double-click to the drawing
+// itself, so by then this is all that says which corner it was.
+let taps=[null,null];
 cv.addEventListener('pointerdown',e=>{
-  const d=e.target.dataset||{},f=curF();if(!f||(d.v==null&&d.m==null))return;
+  const d=e.target.dataset||{},f=curF();taps=[taps[1],d.v==null?null:+d.v];if(!f||(d.v==null&&d.m==null))return;
   let i=+d.v,moved=false;
   if(d.m!=null){
     const a=f.pts[+d.m],b=f.pts[(+d.m+1)%f.pts.length];i=+d.m+1;
@@ -2772,11 +2850,11 @@ cv.addEventListener('pointerup',()=>{
   else renderMain();
 });
 cv.addEventListener('pointercancel',()=>{if(roofDrag){roofDrag=null;renderMain();}});
-const endDrag=()=>{if(!drag)return;const m=drag.moved;drag=null;if(m)changed();};
+const endDrag=()=>{if(!drag)return;const m=drag.moved;drag=null;if(m){taps=[null,null];changed();}};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
-cv.addEventListener('dblclick',e=>{
-  const d=e.target.dataset||{},f=curF();if(d.v==null||!f||f.pts.length<=3)return;
-  f.pts.splice(+d.v,1);f.edges.splice(+d.v,1);shiftJoins(P,f,+d.v,-1);changed();
+cv.addEventListener('dblclick',()=>{
+  const [a,i]=taps,f=curF();taps=[null,null];if(i==null||a!==i||!f||f.pts.length<=3)return;
+  f.pts.splice(i,1);f.edges.splice(i,1);shiftJoins(P,f,i,-1);changed();
 });
 cv.addEventListener('click',e=>{
   const d=e.target.dataset||{};if(d.edge==null)return;
@@ -2866,9 +2944,13 @@ window.addEventListener('resize',()=>{
   const a=document.activeElement;typingPop=!!(a&&a.closest&&a.closest('#edgePop'));renderMain();typingPop=false;
 });
 window.addEventListener('afterprint',()=>{$('#print').innerHTML='';});
-window.addEventListener('beforeunload',saveCommitted);
+// Every tab shares the one autosave, so one with nothing of its own left to save must not put its
+// older copy over what another has saved since.
+const saveOnLeave=()=>{if(unsaved)saveCommitted();};
+window.addEventListener('beforeunload',saveOnLeave);
 
 // ---- boot ----------------------------------------------------------------------------------
+$('#ver').textContent='v'+APP_VERSION;
 (()=>{
   let s=null;try{s=localStorage.getItem('panels.autosave');}catch(e){}
   try{const raw=s&&JSON.parse(s);if(raw)loadProject(raw);else startProject();}

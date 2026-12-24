@@ -18,12 +18,14 @@ export function boot(page = process.argv[2] || DEFAULT_PAGE, { autosave = null }
   const store = new Map(autosave == null ? [] : [['panels.autosave', typeof autosave === 'string' ? autosave : JSON.stringify(autosave)]]);
   const els = {}, timers = [];
   const $ = sel => (els[sel] ||= makeEl(sel));
+  // An element's listeners are kept by the stub; the window's are kept here, for fireWindow().
+  const heard = {};
   const document = { querySelector: $, getElementById: id => $('#' + id), addEventListener() {}, createElement: makeEl, body: makeEl('body'), activeElement: null };
   const sandbox = {
     console, document, confirm: () => true,
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { store.set(k, String(v)); }, removeItem: k => store.delete(k) },
     setTimeout: fn => { timers.push(fn); return timers.length; }, clearTimeout() {},
-    addEventListener() {}, print() {}, Blob: class {}, URL: { createObjectURL: () => '', revokeObjectURL() {} }, FileReader: class {},
+    addEventListener(t, fn) { (heard[t] ||= []).push(fn); }, print() {}, Blob: class {}, URL: { createObjectURL: () => '', revokeObjectURL() {} }, FileReader: class {},
   };
   sandbox.window = sandbox;
   const ctx = vm.createContext(sandbox);
@@ -31,6 +33,7 @@ export function boot(page = process.argv[2] || DEFAULT_PAGE, { autosave = null }
   const ev = code => vm.runInContext(code, ctx);
   const api = {
     ev, $, store,
+    fireWindow(t, e = {}) { for (const fn of heard[t] || []) fn(e); },
     flush() { while (timers.length) timers.shift()(); },
     get P() { return ev('P'); },
     load(project) { ev('loadProject')(project); return ev('P'); },
