@@ -32,7 +32,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand a:hover,.brand a:focus-visible{color:var(--accent)}
 .brand .sep{color:var(--rule2);margin:0 7px;font-weight:400}
 .grp{display:flex;gap:2px;align-items:center}
-.grp>span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.grp+.grp{border-left:1px solid var(--rule);padding-left:12px}
 .bar button{background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 8px;cursor:pointer}
 .bar button:hover{background:var(--sel);border-color:var(--rule2)}
 .bar button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -79,8 +79,13 @@ label.chk input{display:inline!important;width:auto!important;margin:0!important
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
 .sb{border:1px solid var(--rule2);background:var(--bg);border-radius:5px;padding:3px 8px;cursor:pointer;font-size:12px;text-transform:none;letter-spacing:0;color:var(--text)}
 .sb:hover{border-color:var(--accent)}
-.badge{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule2);border-radius:10px;padding:1px 7px;color:var(--muted)}
-.badge.plan{border-color:var(--accent);color:var(--accent)}
+.badge{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--accent);border-radius:10px;padding:1px 7px;color:var(--accent)}
+.menu{position:relative}
+.menu summary{list-style:none;font-weight:400}
+.menu summary::-webkit-details-marker{display:none}
+.menu>div{position:absolute;right:0;top:calc(100% + 4px);z-index:6;min-width:150px;padding:4px;background:var(--panel);border:1px solid var(--rule2);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.menu>div button{display:block;width:100%;border:0;background:none;border-radius:5px;padding:7px 10px;text-align:left;font-size:13px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text);cursor:pointer}
+.menu>div button:hover,.menu>div button:focus-visible{background:var(--sel)}
 table.mini{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:12px}
 table.mini th{font-size:10px;font-weight:600;color:var(--muted);text-align:left;padding:0 4px 3px 0}
 table.mini td{padding:0 4px 4px 0;vertical-align:middle}
@@ -97,6 +102,8 @@ table.mini .n{color:var(--muted);white-space:nowrap;width:1%}
 .tabs button u{text-decoration:none;color:var(--warn);font-weight:700;margin-left:4px}
 #info{padding:8px 14px 0;font-size:12px;color:var(--muted)}
 #info b{color:var(--text)}
+#info .more{all:unset;cursor:pointer;color:var(--accent)}
+#info .more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #stage{flex:1;min-height:0;position:relative}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #cv text{font-family:Helvetica,Arial,sans-serif;pointer-events:none}
@@ -155,7 +162,7 @@ menu{display:flex;justify-content:flex-end;gap:8px;margin:16px 0 0;padding:0}
 menu button{border:1px solid var(--rule2);background:var(--bg);border-radius:5px;padding:6px 12px;cursor:pointer}
 menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 #print{display:none}
-.tabs{overflow-x:auto;flex-shrink:0}
+.tabs{overflow-x:auto;overflow-y:hidden;flex-shrink:0}
 .tabs button{white-space:nowrap}
 .seg{flex-wrap:wrap}
 #stockPanel summary,#pane summary{cursor:pointer;font-weight:600;margin:12px 0}
@@ -165,6 +172,7 @@ menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;f
 @media(max-width:1100px){.tabs button{padding:7px 6px;font-size:12px}.tabs{padding-left:4px;padding-right:4px}}
 /* Phone and tablet: the three panes become three tabs. */
 @media (max-width:900px){
+  .bar{gap:4px 0}.brand{width:100%}.grp+.grp{border-left:0;padding-left:0}.bar button{padding:4px 5px}
   #panes{display:flex;border-bottom:1px solid var(--rule2);background:var(--panel)}
   #panes button{flex:1;border:0;background:transparent;padding:9px 4px;color:var(--muted);border-bottom:2px solid transparent}
   #work{grid-template-columns:1fr}
@@ -188,17 +196,16 @@ menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;f
 <body data-pane="inputs">
 <header class="bar" id="toolbar">
   <div class="brand"><a href="/">zbCAD</a><span class="sep">/</span>Metal Panel Layout<span class="ver" id="ver"></span></div>
-  <div class="grp"><span>File</span>
+  <div class="grp">
     <button data-cmd="new" title="Start an empty project">New</button>
     <button data-cmd="open" title="Open a saved project .json (Ctrl+O)">Open</button>
     <button data-cmd="save" title="Save the project as .json (Ctrl+S)">Save</button>
-    <button data-cmd="sample" title="Load the sample hip roof">Sample</button>
   </div>
-  <div class="grp"><span>Edit</span>
+  <div class="grp">
     <button data-cmd="undo" title="Undo (Ctrl+Z)">Undo</button>
     <button data-cmd="redo" title="Redo (Ctrl+Y)">Redo</button>
   </div>
-  <div class="grp"><span>Output</span>
+  <div class="grp">
     <button data-cmd="pdf" class="pri" title="Download the PDF package for the whole project in one click">PDF</button>
     <button data-cmd="output" title="Print, CSV files, and output for one package (Ctrl+P prints)">More…</button>
   </div>
@@ -235,7 +242,8 @@ menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;f
   <div class="help">
     <p class="about">Lays out metal roof and wall panels from field dimensions. Every panel is numbered on a layout drawing, and the cut list is ready for the roll former, by location and by length. Long runs are split with laps, and splices are flagged. Area and waste are broken down by cause, and the whole job comes out as one vector PDF package, with CSV files as well.</p>
     <h4>Getting started</h4>
-    <p><b>Sample</b> loads a hip roof to look around in, and <b>New</b> starts an empty project. The project tree on the left holds the packages and their facets; select a facet to enter it. The tabs over the drawing show that facet's <b>Layout</b>, the whole <b>Roof</b>, <b>Compare</b>, <b>Cut list</b>, <b>Quantities</b> and <b>Warnings</b>. On a phone, <b>Project</b>, <b>Inputs</b> and <b>Preview</b> switch between the three panes.</p>
+    <p><b>New</b> starts an empty project, or <button class="sb" data-cmd="sample">load the sample hip roof</button> to look around in a finished one. The project tree on the left holds the packages and their facets; select a facet to enter it. The tabs over the drawing show that facet's <b>Layout</b>, the whole <b>Roof</b>, <b>Compare</b>, <b>Cut list</b>, <b>Quantities</b> and <b>Warnings</b>. On a phone, <b>Project</b>, <b>Inputs</b> and <b>Preview</b> switch between the three panes.</p>
+    <p>The forms show what most jobs need. Everything else is in the sections marked ▸, each saying how it is set now; click one to open it, and it stays open the next time. <b>Actions</b> holds duplicate, mirror and delete.</p>
     <h4>Entering facets</h4>
     <p><b>Enter each facet from field dimensions.</b> A facet is one flat face of roof or wall, seen from in front with the eave or base at the bottom. Pick a template and type its sizes; the preview follows every keystroke. <b>Slope</b> mode takes dimensions as taped on the roof. <b>Plan + pitch</b> takes horizontal dimensions and stretches everything square to the eave by the slope factor.</p>
     <p><b>Lengths</b> can be typed any way: <code>126</code>, <code>126 1/2</code>, <code>10'-6 1/2"</code>, <code>10.5 ft</code>, <code>3.2 m</code>, or a sum like <code>=96+24</code>. What a bare number means, and how lengths and areas are shown, are project settings. Pitch takes <code>6:12</code>, <code>26.6 deg</code> or <code>50%</code>.</p>
@@ -277,7 +285,7 @@ menu button.pri{background:var(--accent);border-color:var(--accent);color:#fff;f
 // display and when a cut length is ordered. x runs along the eave, y up the slope.
 // ---------------------------------------------------------------------------
 // The release, as date and build of the day. Set by src/tools/bump-panels.mjs, not by hand.
-const APP_VERSION='2026-12-24.1';
+const APP_VERSION='2026-12-25.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const EPS=1e-6,MM=25.4,DEG=Math.PI/180;
@@ -2073,8 +2081,13 @@ const OV='<u title="Overrides the project default">●</u>';
 const outScope=()=>P.packages.length>1&&P.packages.some(k=>k.id===S.out)?S.out:null;
 // The facet form keeps what is typed for every facet in view and folds the rest away under a
 // line saying what it is set to, so a closed section still answers "is this the usual?".
-// Which ones are open is how the pane is being used, not part of the project.
+// Which ones are open is how the pane is being used, not part of the project, so it is kept
+// apart from it, and someone who always works in a section only has to open it once.
 const fold=(k,title,sum,x='')=>`<h2 class="fold${S.open[k]?'':' shut'}" data-act="fold" data-k="${k}"><button aria-expanded="${!!S.open[k]}">${S.open[k]?'▾':'▸'} ${title}</button><i>${S.open[k]?'':esc(sum)}</i>${x}</h2>`;
+// What is done to the thing itself rather than typed into it, out of the way until it is wanted.
+const menu=items=>`<details class="menu"><summary class="sb">Actions ▾</summary><div>${items.filter(Boolean).map(([act,label,title=''])=>`<button data-act="${act}" title="${title}">${label}</button>`).join('')}</div></details>`;
+// A way to the project settings that lands with the section it is about already open.
+const toSettings=(k,label='project settings')=>`<button class="sb" data-act="sel" data-t="project" data-open="${k}">${label}</button>`;
 function stockFields(){
   const materials=new Map();
   for(const L of R.L.values()){
@@ -2096,7 +2109,7 @@ function renderInputs(){
   const pk=curPk(),f=curF(),d=P.def;let h='';
   if(S.t==='setup'){
     h+=`<h2>New project</h2>${fld('Project name','p.name','text',P.name)}<div class="two">${fld('Job number','p.jobNo','text',P.jobNo)}${fld('Address','p.address','text',P.address)}</div>`;
-    h+=`<h2>Panel</h2>${profSel('Profile','d.profileId',d.profileId)}<p class="hint">Every facet uses this unless it is given its own. Laps, allowances and units are in <button class="sb" data-act="sel" data-t="project">project settings</button>.</p>`;
+    h+=`<h2>Panel</h2>${profSel('Profile','d.profileId',d.profileId)}<p class="hint">Every facet uses this unless it is given its own. Laps, allowances and units are in ${toSettings('laps')}.</p>`;
     if(f){
       h+=`<h2>First facet</h2><div class="two">${sel('Surface','f.kind',{roof:'Roof',wall:'Wall'},f.kind)}${sel('Shape','f.template',Object.entries(TEMPLATES).filter(([,v])=>v[1].includes(f.kind[0])).map(([k,v])=>[k,v[0]]),f.template)}</div>`;
       h+=`<button class="go" data-act="sel" data-t="facet" data-id="${esc(f.id)}">Enter its dimensions</button>`;
@@ -2112,58 +2125,76 @@ function renderInputs(){
     h+=`<div class="outs">`;
     for(const [k,label,what] of [['pdf','PDF package','Cover, a sheet per facet, the production cut list, the coil order and quantities.'],['print','Print','The same sheets, through the browser\'s print dialog.'],['csvLoc','CSV by facet','One row per panel ID, in facet order: for marking and checking.'],['csvLen','CSV by length','One row per length, longest first: for the roll former.'],['csvCoil','CSV coil order','Coil quantities, sizes and limit checks.'],['csvSchedule','CSV coil schedule','Panel marks and lengths assigned to each coil.']])
       h+=`<button class="sb" data-act="out" data-k="${k}">${label}</button><span>${what}</span>`;
-    h+=`</div><p class="hint">How lengths read in these, and the sheet size, are <button class="sb" data-act="sel" data-t="project">project settings</button>.</p>`;
+    h+=`</div><p class="hint">How lengths read in these, and the sheet size, are ${toSettings('units')}.</p>`;
   }else if(S.t==='project'){
-    h+=`<h2>Project</h2>${fld('Project name','p.name','text',P.name)}<div class="two">${fld('Job number','p.jobNo','text',P.jobNo)}${sel('Sheet size','p.sheet',{letter:'Letter landscape',tabloid:'Tabloid landscape'},P.sheet)}</div>${fld('Address','p.address','text',P.address)}`;
-    h+=`<h2>Units</h2><div class="two">${sel('A bare number means','u.bare',{in:'Inches',ft:'Feet',mm:'Millimeters'},P.units.bare)}${sel('Show lengths as','u.fmt',FMTS,P.units.fmt)}`;
-    h+=`${sel('Fraction precision','u.prec',[[16,'1/16'],[8,'1/8'],[4,'1/4'],[2,'1/2']],P.units.prec,'int')}${sel('Show areas as','u.area',{sf:'Square feet',sq:'Roofing squares',m2:'Square meters'},P.units.area)}</div>`;
-    h+=`<p class="hint">Any field takes any format whatever is chosen here: <code>10'-6 1/2"</code>, <code>10.5 ft</code>, <code>3.2 m</code>, <code>=96+24</code>.</p>`;
-    h+=`<h2>Reports</h2><div class="two">${sel('PDF and print lengths','u.pdf',{'':'Same as the screen',...FMTS},P.units.pdf,'selnull')}${sel('CSV lengths','u.csv',{'':'Same as the screen',...FMTS},P.units.csv,'selnull')}</div><p class="hint">CSV files always carry decimal inches as well.</p>`;
-    h+=`<h2>Coil order</h2><div class="three">${fld('Max coil length, ft','c.maxFt','numopt',P.coil.maxFt??'',lim(1,1e6)+' placeholder="no limit"')}${fld('Max coil weight, lb','c.maxLb','numopt',P.coil.maxLb??'',lim(1,1e7)+' placeholder="no limit"')}${fld('Extra per coil, %','c.extra','num',P.coil.extra,lim(0,1000))}</div>`;
-    S.stockOpen=$('#stockPanel')?.open??S.stockOpen;
-    h+=fld('Setup and tail scrap per coil, ft','c.setupFt','num',P.coil.setupFt,lim(0,1e6));
-    h+=`<p class="hint">Each coil includes the fixed scrap plus the percentage of panel length. Coil order shows limit checks and the cut schedule.</p>`;
-    h+=stockFields();
-    h+=`<h2>Panel IDs</h2>${fld('Longest ID the roll former can mark','p.idMax','int',P.idMax,'inputmode="numeric" '+lim(4,40))}<p class="hint">IDs read facet-panel, e.g. R2-07. Identical panels in a facet share one. Anything longer than this is flagged.</p>`;
+    h+=`<h2>Project</h2>${fld('Project name','p.name','text',P.name)}<div class="two">${fld('Job number','p.jobNo','text',P.jobNo)}${fld('Address','p.address','text',P.address)}</div>`;
     const prof=P.profiles.find(x=>x.id===d.profileId)||P.profiles[0],kinds=new Set(P.facets.map(x=>x.kind));
-    h+=`<h2>Defaults for every facet</h2>${profSel('Profile','d.profileId',d.profileId)}`;
-    h+=`<div class="two">${fld('Color','d.color','text',d.color,`placeholder="${esc(prof.color||'from profile')}"`)}${fld('End lap','d.lap','lenopt',len(d.lap),`${lim(0,600)} placeholder="${esc(fmtField(prof.lap))} from profile"`)}</div>`;
+    h+=`<h2>Panel, for every facet</h2>${profSel('Profile','d.profileId',d.profileId)}`;
+    h+=fld('Color','d.color','text',d.color,`placeholder="${esc(prof.color||'from profile')}"`);
+    h+=fold('laps','Laps, splits and cuts',`${fmtLen(d.lap??prof.lap)} lap · ${SPLITS[d.split].toLowerCase()} · cuts to ${fmtLen(d.round)}`);
+    if(S.open.laps){
     h+=`<div class="two">${sel('Split long runs','d.split',SPLITS,d.split)}${sel('Lap placement','d.lapMode',LAPMODES,d.lapMode)}</div>`;
+    h+=fld('End lap','d.lap','lenopt',len(d.lap),`${lim(0,600)} placeholder="${esc(fmtField(prof.lap))} from profile"`);
     if(d.lapMode==='stagger')h+=fld('Stagger alternate strips by','d.stagger','len',len(d.stagger),lim(0,6000));
     if(d.lapMode==='purlin')h+=`<div class="two">${fld('Purlin spacing','d.purlinSp','len',len(d.purlinSp),lim(1,6000))}${fld('First purlin above eave','d.purlin0','len',len(d.purlin0),lim(-6000,6000))}</div>`;
     h+=`<div class="two">${sel('Round cuts up to','d.round',[[0.125,'1/8"'],[0.25,'1/4"'],[0.5,'1/2"'],[1,'1"']],d.round,'float')}${fld('Min edge rip','d.ripMin','len',len(d.ripMin),lim(0,600))}</div>`;
-    h+=`<h2>Edge allowances</h2><div class="two">`;
-    for(const t of [...(kinds.has('wall')&&!kinds.has('roof')?[]:KIND_EDGES.roof),...(kinds.has('wall')?KIND_EDGES.wall:[])])h+=fld(ALLOW_LABEL[t],'d.allow.'+t,'len',len(d.allow[t]||0),lim(-600,600));
+    }
+    const edgeKinds=[...(kinds.has('wall')&&!kinds.has('roof')?[]:KIND_EDGES.roof),...(kinds.has('wall')?KIND_EDGES.wall:[])],set=edgeKinds.filter(t=>d.allow[t]);
+    h+=fold('allow','Edge allowances',set.length?set.map(t=>`${EDGE[t].toLowerCase()} ${fmtLen(d.allow[t])}`).join(' · '):'none');
+    if(S.open.allow){
+    h+=`<div class="two">`;
+    for(const t of edgeKinds)h+=fld(ALLOW_LABEL[t],'d.allow.'+t,'len',len(d.allow[t]||0),lim(-600,600));
     h+=`</div><p class="hint">Every edge of that type in the project takes this unless the edge itself overrides it. Overhangs and extensions lengthen the panel; cutbacks shorten it; insets move the layout limit and change the edge rip.</p>`;
+    }
+    h+=fold('units','Units and reports',`${FMTS[P.units.fmt].split(',')[0]} · ${P.sheet==='tabloid'?'tabloid':'letter'} sheets`);
+    if(S.open.units){
+    h+=`<div class="two">${sel('A bare number means','u.bare',{in:'Inches',ft:'Feet',mm:'Millimeters'},P.units.bare)}${sel('Show lengths as','u.fmt',FMTS,P.units.fmt)}`;
+    h+=`${sel('Fraction precision','u.prec',[[16,'1/16'],[8,'1/8'],[4,'1/4'],[2,'1/2']],P.units.prec,'int')}${sel('Show areas as','u.area',{sf:'Square feet',sq:'Roofing squares',m2:'Square meters'},P.units.area)}</div>`;
+    h+=`<p class="hint">Any field takes any format whatever is chosen here: <code>10'-6 1/2"</code>, <code>10.5 ft</code>, <code>3.2 m</code>, <code>=96+24</code>.</p>`;
+    h+=`<div class="two">${sel('PDF and print lengths','u.pdf',{'':'Same as the screen',...FMTS},P.units.pdf,'selnull')}${sel('CSV lengths','u.csv',{'':'Same as the screen',...FMTS},P.units.csv,'selnull')}</div>${sel('Sheet size','p.sheet',{letter:'Letter landscape',tabloid:'Tabloid landscape'},P.sheet)}<p class="hint">CSV files always carry decimal inches as well.</p>`;
+    }
+    S.stockOpen=$('#stockPanel')?.open??S.stockOpen;
+    h+=fold('coil','Coil order',[P.coil.maxFt&&`${P.coil.maxFt} ft max`,P.coil.maxLb&&`${P.coil.maxLb} lb max`,P.coil.extra&&`${P.coil.extra}% extra`,P.coil.setupFt&&`${P.coil.setupFt} ft scrap`,P.coil.stock.length&&'supplier sizes set'].filter(Boolean).join(' · ')||'no limits');
+    if(S.open.coil){
+    h+=`<div class="three">${fld('Max coil length, ft','c.maxFt','numopt',P.coil.maxFt??'',lim(1,1e6)+' placeholder="no limit"')}${fld('Max coil weight, lb','c.maxLb','numopt',P.coil.maxLb??'',lim(1,1e7)+' placeholder="no limit"')}${fld('Extra per coil, %','c.extra','num',P.coil.extra,lim(0,1000))}</div>`;
+    h+=fld('Setup and tail scrap per coil, ft','c.setupFt','num',P.coil.setupFt,lim(0,1e6));
+    h+=`<p class="hint">Each coil includes the fixed scrap plus the percentage of panel length. Coil order shows limit checks and the cut schedule.</p>`;
+    h+=stockFields();
+    }
+    h+=fold('ids','Panel IDs',`up to ${P.idMax} characters`);
+    if(S.open.ids){
+    h+=`${fld('Longest ID the roll former can mark','p.idMax','int',P.idMax,'inputmode="numeric" '+lim(4,40))}<p class="hint">IDs read facet-panel, e.g. R2-07. Identical panels in a facet share one. Anything longer than this is flagged.</p>`;
+    }
   }else if(S.t==='profiles'){
     const q=curProf();
-    h+=`<h2>Profile library<span><button class="sb" data-act="cloneProfile">Clone</button>${P.profiles.length>1?'<button class="sb" data-act="delProfile">Delete</button>':''}</span></h2>`;
+    h+=`<h2>Profile library<span>${menu([['cloneProfile','Clone this profile'],P.profiles.length>1&&['delProfile','Delete this profile'],['impProfiles','Import a library','A JSON file; its profiles are added to this project'],['expProfiles','Export the library','Every profile here, as a JSON file']])}</span></h2>`;
     h+=profSel('Profile','s.prof',q.id);
     h+=`${fld('Name','q.name','text',q.name)}${fld('Manufacturer','q.mfr','text',q.mfr)}<div class="two">${fld('Gauge','q.gauge','text',q.gauge)}${fld('Color','q.color','text',q.color)}</div>`;
     h+=sel('Type','q.type',PTYPES,q.type);
-    h+=`<div class="three">${fld('Coverage width','q.cover','len',len(q.cover),lim(1,600))}${fld('Stretch out','q.sheetW','len',len(q.sheetW),lim(1,600))}${fld('Rib height','q.rib','len',len(q.rib),lim(0,24))}`;
-    h+=`${fld('Max length','q.maxLen','len',len(q.maxLen),lim(0,12000))}${fld('Min length','q.minLen','len',len(q.minLen),lim(0,600))}${fld('End lap','q.lap','len',len(q.lap),lim(0,600))}</div>`;
+    h+=`<div class="three">${fld('Coverage width','q.cover','len',len(q.cover),lim(1,600))}${fld('Stretch out','q.sheetW','len',len(q.sheetW),lim(1,600))}${fld('Rib height','q.rib','len',len(q.rib),lim(0,24))}</div>`;
+    h+=fold('limits','Limits, lap and weight',[coilPsf(q)==null&&'no coil weight',q.maxLen?`max ${fmtLen(q.maxLen)}`:'no max length',`${fmtLen(q.lap)} lap`,`min slope ${q.minSlope}:12`].filter(Boolean).join(' · '));
+    if(S.open.limits){
+    h+=`<div class="three">${fld('Max length','q.maxLen','len',len(q.maxLen),lim(0,12000))}${fld('Min length','q.minLen','len',len(q.minLen),lim(0,600))}${fld('End lap','q.lap','len',len(q.lap),lim(0,600))}</div>`;
     h+=`<div class="two">${sel('Lays from','q.hand',{either:'Either edge',left:'Left edge only',right:'Right edge only'},q.hand)}${fld('Min slope, rise in 12','q.minSlope','num',q.minSlope,lim(0,24))}</div>`;
     h+=fld('Coil weight, lb per sq ft (optional)','q.psf','numopt',q.psf??'',`${lim(0.01,50)} placeholder="${coilPsf({gauge:q.gauge})?coilPsf({gauge:q.gauge})+' from the gauge':'gauge not recognized, enter a weight'}"`);
-    h+=`<p class="hint">A max length of 0 means no limit. The starter profiles are generic: check every number with the manufacturer. Each covers what its stock coil leaves after the seams, and a nominal 24" coil is 23-7/8" as slit.</p>`;
-    h+=`<h2>Share<span><button class="sb" data-act="expProfiles">Export library</button><button class="sb" data-act="impProfiles">Import library</button></span></h2><p class="hint">A library is a JSON file. Importing adds its profiles to this project.</p>`;
+    h+='<p class="hint">A max length of 0 means no limit.</p>';
+    }
+    h+=`<p class="hint" style="margin-top:14px">The starter profiles are generic: check every number with the manufacturer. Each covers what its stock coil leaves after the seams, and a nominal 24" coil is 23-7/8" as slit.</p>`;
   }else if(S.t==='package'||!f){
     h+=`<h2>Package<span><button class="sb" data-act="pkgPdf" title="PDF of this package alone">PDF</button>${P.packages.length>1?'<button class="sb" data-act="delPackage">Delete</button>':''}</span></h2>`;
     h+=`<div class="two">${fld('Name','k.name','text',pk.name)}${fld('ID prefix (optional)','k.prefix','text',pk.prefix,'maxlength="3" placeholder="e.g. B"')}</div>`;
-    h+=`<p class="hint">A package groups facets that are ordered together: it gets its own subtotal and its own PDF. Profile, laps and edge allowances are <button class="sb" data-act="sel" data-t="project">project defaults</button>, and any facet can override them.</p>`;
+    h+=`<p class="hint">A package groups facets that are ordered together: it gets its own subtotal and its own PDF. Profile, laps and edge allowances are ${toSettings('laps','project defaults')}, and any facet can override them.</p>`;
     h+=`<h2>Extra panels</h2>${fld('Extra panels to order','k.extraPanels','int',pk.extraPanels,'inputmode="numeric" '+lim(0,9999))}<p class="hint">Spares against a mistake or damage: this many more of the longest panel, for each profile and color in this package. They are added to the cut list by length, the summary and the coil order, marked EXTRA.</p>`;
     if(!f)h+=`<p class="hint">This package has no facets yet. <button class="sb" data-act="addFacet" data-id="${esc(pk.id)}">+ Facet</button></p>`;
   }else{
     const L=R.L.get(f.id),m=f.params,wall=f.kind==='wall',y=f.layout,e=L.e,o=f.ov,hl=wall?'height':f.inputMode==='plan'?'plan run':'slope';
     const mark=k=>o[k]!=null?OV:'';
-    h+=`<h2>Facet <span class="badge${f.inputMode==='plan'?' plan':''}">${f.inputMode==='plan'?'plan + pitch':'slope'}</span><span><button class="sb" data-act="dupFacet">Duplicate</button><button class="sb" data-act="mirFacet" title="Duplicate as a mirror image, for the opposite side">Mirror</button><button class="sb" data-act="upFacet">↑</button><button class="sb" data-act="downFacet">↓</button><button class="sb" data-act="delFacet">Delete</button></span></h2>`;
+    h+=`<h2>Facet${f.inputMode==='plan'?' <span class="badge">plan + pitch</span>':''}<span>${pk.facetIds.length>1?'<button class="sb" data-act="upFacet" title="Move up the list">↑</button><button class="sb" data-act="downFacet" title="Move down the list">↓</button>':''}${menu([['dupFacet','Duplicate'],['mirFacet','Mirror','Duplicate as a mirror image, for the opposite side'],['delFacet','Delete']])}</span></h2>`;
     h+=`<div class="three">${fld('ID','f.mark','text',f.mark,'maxlength="4"')}<span style="grid-column:span 2">${fld('Name','f.name','text',f.name,'placeholder="e.g. Front slope"')}</span></div>`;
-    h+=`<div class="two">${sel('Surface','f.kind',{roof:'Roof',wall:'Wall'},f.kind)}${P.packages.length>1?sel('Package','f.$pk',Object.fromEntries(P.packages.map(x=>[x.id,x.name])),pk.id):''}</div>`;
+    if(P.packages.length>1)h+=sel('Package','f.$pk',Object.fromEntries(P.packages.map(x=>[x.id,x.name])),pk.id);
+    h+=`<h2>Shape</h2><div class="two">${sel('Surface','f.kind',{roof:'Roof',wall:'Wall'},f.kind)}${sel('Template','f.template',Object.entries(TEMPLATES).filter(([,v])=>v[1].includes(f.kind[0])).map(([k,v])=>[k,v[0]]),f.template)}</div>`;
     if(!wall)h+=`<div class="two">${sel('Dimensions are','f.inputMode',{slope:'Slope, as taped on the roof',plan:'Plan + pitch, from drawings'},f.inputMode)}${fld('Pitch'+(f.inputMode==='plan'?'':' (optional)'),'f.pitch','pitch',f.pitch==null?'':`${+f.pitch.toFixed(3)}:12`,lim(0,120)+' placeholder="6:12, 26.6 deg, 50%"')}</div>`;
     if(f.inputMode==='plan'&&f.pitch!=null)h+=`<p class="hint">Dimensions square to the eave are multiplied by ${L.k.toFixed(4)}; dimensions along it are left alone.</p>`;
-    h+=`<label>Profile${mark('profileId')}<select data-b="o.profileId" data-t="selnull">${profOpt(o.profileId,{'':`Project default: ${(P.profiles.find(x=>x.id===d.profileId)||P.profiles[0]).name}`})}</select></label>`;
-    h+=`<p class="hint">The default is one of the <button class="sb" data-act="sel" data-t="project">project settings</button>.</p>`;
-    h+=`<h2>Shape</h2>${sel('Template','f.template',Object.entries(TEMPLATES).filter(([,v])=>v[1].includes(f.kind[0])).map(([k,v])=>[k,v[0]]),f.template)}`;
     const w=fld(wall?'Base length':'Eave length','m.w','len',len(m.w),'data-min="1"'),hh=fld(wall?'Height':f.inputMode==='plan'?'Plan run':'Slope height','m.h','len',len(m.h),'data-min="1"');
     const side=sel(f.template==='shed'?'High side':'Angled side','m.side',{left:'Left',right:'Right'},m.side);
     if(f.template==='rect')h+=`<div class="two">${w}${hh}</div>`;
@@ -2187,9 +2218,14 @@ function renderInputs(){
         h+=`</table><button class="sb" data-act="addRow">+ Point</button><p class="hint" style="margin-top:6px">Corners can also be dragged on the drawing; drag a faint dot to add one.</p>`;
       }
     }
-    h+=`<p class="hint bad" id="shapeMsg"></p><h2>Edges</h2><table class="mini"><tr><th></th><th>Length</th><th>Type</th><th>Allowance</th></tr>`;
+    h+='<p class="hint bad" id="shapeMsg"></p>';
+    const byHand=L.edges.filter(ed=>{const x=f.edges[ed.i]||{};return x.type||x.allow!=null;}).length;
+    h+=fold('edges','Edges',L.edges.map(ed=>EDGE[ed.type].toLowerCase()).join(', ')+(byHand?` · ${byHand} set by hand`:''));
+    if(S.open.edges){
+    h+=`<table class="mini"><tr><th></th><th>Length</th><th>Type</th><th>Allowance</th></tr>`;
     for(const ed of L.edges)h+=`<tr><td class="n">${ed.i+1}</td><td class="n">${fmtLen(ed.len)}</td><td><select data-b="e.${ed.i}.type" data-t="selnull">${opt({'':`${EDGE[ed.auto]} (auto)`,...Object.fromEntries(KIND_EDGES[f.kind].map(t=>[t,EDGE[t]]))},(f.edges[ed.i]||{}).type)}</select></td><td><input data-b="e.${ed.i}.allow" data-t="lenopt" ${lim(-600,600)} value="${esc(len((f.edges[ed.i]||{}).allow))}" placeholder="${esc(fmtField(e.allow[ed.type]||0))}"></td></tr>`;
-    h+=`</table><p class="hint">Or click an edge on the drawing. A blank allowance takes the project's value for that edge type.</p>`;
+    h+=`</table><p class="hint">Or click an edge on the drawing. A blank allowance takes the ${toSettings('allow',"project's value")} for that edge type.</p>`;
+    }
     const runs=y.dir==='edge'?`Parallel to edge ${y.dirEdge+1}`:y.dir==='angle'?`${y.angle}° off square`:'Square to the eave';
     h+=fold('layout','Layout',[runs,'from the '+STARTS[y.start].toLowerCase(),Math.abs(y.offset)>EPS&&'offset '+fmtLen(y.offset),y.balance&&y.start!=='center-panel'&&y.start!=='center-seam'&&'rips balanced',y.wind&&'wind from the '+y.wind].filter(Boolean).join(' · '));
     if(S.open.layout){
@@ -2200,11 +2236,13 @@ function renderInputs(){
     h+=fld('North arrow, degrees clockwise from straight up the drawing (optional)','f.north','numopt',f.north??'',lim(-360,360)+' placeholder="none"');
     if(y.start==='left'||y.start==='right')h+=`<label class="chk"><input type="checkbox" data-b="y.balance" data-t="chk"${y.balance?' checked':''}>Balance the two edge rips</label>`;
     }
-    const OVS={split:'split',lapMode:'lap placement',lap:'end lap',stagger:'stagger'},own=Object.keys(OVS).filter(k=>o[k]!=null).map(k=>OVS[k]);
-    h+=fold('ov','Laps and splits',own.length?'this facet\'s own '+own.join(', '):'project defaults');
+    const OVS={profileId:'profile',split:'split',lapMode:'lap placement',lap:'end lap',stagger:'stagger'},own=Object.keys(OVS).filter(k=>o[k]!=null).map(k=>OVS[k]);
+    h+=fold('ov','Profile and laps',own.length?'this facet\'s own '+own.join(', '):'project defaults');
     if(S.open.ov){
+    h+=`<label>Profile${mark('profileId')}<select data-b="o.profileId" data-t="selnull">${profOpt(o.profileId,{'':`Project default: ${(P.profiles.find(x=>x.id===d.profileId)||P.profiles[0]).name}`})}</select></label>`;
     h+=`<div class="two"><label>Split long runs${mark('split')}<select data-b="o.split" data-t="selnull">${opt({'':'Project default',...SPLITS},o.split)}</select></label><label>Lap placement${mark('lapMode')}<select data-b="o.lapMode" data-t="selnull">${opt({'':'Project default',...LAPMODES},o.lapMode)}</select></label>`;
     h+=`<label>End lap${mark('lap')}<em></em><input data-b="o.lap" data-t="lenopt" ${lim(0,600)} value="${esc(len(o.lap))}" placeholder="${esc(fmtField(d.lap??e.profile.lap))}"></label>${e.lapMode==='stagger'?`<label>Stagger${mark('stagger')}<em></em><input data-b="o.stagger" data-t="lenopt" ${lim(0,6000)} value="${esc(len(o.stagger))}" placeholder="${esc(fmtField(d.stagger))}"></label>`:''}</div>`;
+    h+=`<p class="hint">Anything left at the default follows the ${toSettings('laps')}.</p>`;
     }
     h+=fold('op','Openings',f.openings.length?`${f.openings.length} cut out`:'none','<span><button class="sb" data-act="addOpen">+ Opening</button></span>');
     if(S.open.op&&f.openings.length){
@@ -2266,7 +2304,8 @@ function renderMain(keepTx){
   if(!L){$('#info').innerHTML='Add a facet to start.';$('#cv').innerHTML='';return;}
   const q=L.q,plan=facetPlan(L,w,h,{tx:keepTx}),nw=L.warn.length;
   lastTx=plan.tx;
-  $('#info').innerHTML=`<b>${esc(f.mark)}</b>${f.name?' '+esc(f.name):''} · ${esc(L.e.profile.name)} · ${q.strips} strips, ${q.count} pieces · ${fmtRun(q.lf)} · ${f.kind} <b>${fmtArea(q.slope)}</b> · coverage <b>${fmtArea(q.cover)}</b> · waste <b>${fmtPct(wasteOf(q).pct)}</b>${nw?` · <a data-tab="warn" style="color:var(--warn);cursor:pointer">${nw} warning${nw>1?'s':''}</a>`:''}`;
+  const more=S.open.info;
+  $('#info').innerHTML=`<b>${esc(f.mark)}</b>${f.name?' '+esc(f.name):''} · ${q.count} panel${q.count===1?'':'s'} · <b>${fmtArea(q.slope)}</b> · waste <b>${fmtPct(wasteOf(q).pct)}</b>${nw?` · <a data-tab="warn" style="color:var(--warn);cursor:pointer">${nw} warning${nw>1?'s':''}</a>`:''} · <button class="more" data-act="fold" data-k="info" aria-expanded="${!!more}">${more?'less':'more'}</button>${more?`<div>${esc(L.e.profile.name)} · ${q.strips} strip${q.strips===1?'':'s'} · ${fmtRun(q.lf)} of panel · coverage <b>${fmtArea(q.cover)}</b></div>`:''}`;
   if(L.errors.length)$('#info').innerHTML=`<b>${esc(f.mark)}</b> · Excluded from totals. ${esc(L.errors[0])} <a data-tab="warn" style="color:var(--warn);cursor:pointer">Review errors</a>`;
   let hs='';
   if(plan.tx){
@@ -2406,7 +2445,7 @@ function cutHTML(){
       <p class="spec">Each coil number identifies a material and a roll. Remaining length excludes setup and percentage allowances. Export a package schedule from Review and output.</p>
       <table class="t"><tr>${['Coil','Source','Roll length','Width','Gauge','Color','Package','Profile','Mark','Qty','Cut','Remaining','Status'].map(v=>`<th>${v}</th>`).join('')}</tr>
       ${coilSchedule(all).map(x=>`<tr>${[x.coil,x.source,fmtFt(x.length),fmtU(x.row.width),x.row.gauge,x.row.color,x.pk,x.profile,x.id,x.qty,fmtCut(x.len),fmtRun(x.remaining),x.row.status].map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></details>`;
-    return h+`<p class="spec" style="margin-top:18px">${coilNotes(all).map(esc).join('<br>')}<br>Limits and the extra per coil are <button class="sb" data-act="sel" data-t="project">project settings</button>.</p>`;
+    return h+`<p class="spec" style="margin-top:18px">${coilNotes(all).map(esc).join('<br>')}<br>Limits and the extra per coil are ${toSettings('coil')}.</p>`;
   }
   for(const g of R.pk){
     h+=`<h3>${esc(g.pk.name)}</h3>`;
@@ -2450,7 +2489,7 @@ function warnHTML(){
 }
 function renderFoot(){
   const q=R.total;
-  $('#foot').innerHTML=`${incomplete(R.pk)?'<span style="color:var(--warn)">Incomplete order</span>':''}<span><b>${esc(P.name)}</b></span><span>${P.facets.length} facets in ${P.packages.length} package${P.packages.length>1?'s':''}</span><span>Roof <b>${fmtArea(q.slope)}</b></span><span>Coverage <b>${fmtArea(q.cover)}</b></span><span>Waste <b>${fmtPct(wasteOf(q).pct)}</b></span><span>${q.count} pieces, ${fmtRun(q.lf)}</span>`;
+  $('#foot').innerHTML=`${incomplete(R.pk)?'<span style="color:var(--warn)">Incomplete order</span>':''}<span>Whole project</span><span>${P.facets.length} facet${P.facets.length===1?'':'s'}${P.packages.length>1?` in ${P.packages.length} packages`:''}</span><span>Area <b>${fmtArea(q.slope)}</b></span><span>Waste <b>${fmtPct(wasteOf(q).pct)}</b></span><span title="Coverage ${fmtArea(q.cover)}"><b>${q.count}</b> panel${q.count===1?'':'s'}, ${fmtRun(q.lf)}</span>`;
 }
 
 // ---- state changes ----------------------------------------------------------------------
@@ -2710,14 +2749,20 @@ function moveFacet(dn){
 }
 const ACT={
   sel(el){
-    const t=el.dataset.t,id=el.dataset.id;S.t=t;S.edge=null;
+    const t=el.dataset.t,id=el.dataset.id;S.t=t;S.edge=null;if(el.dataset.open)S.open[el.dataset.open]=true;
     if(t==='package'){S.pk=id;if(!curPk().facetIds.includes(S.f))S.f=curPk().facetIds[0]||null;}
     if(t==='facet'){S.f=id;S.pk=pkgOf(curF()).id;}
     if(el.dataset.go)S.tab=el.dataset.go;
     if(document.body.dataset)document.body.dataset.pane=t==='facet'&&el.dataset.go?'view':'inputs';
     refresh();return false;
   },
-  fold(el){const k=el.dataset.k;S.open[k]=!S.open[k];refresh();return false;},
+  fold(el){
+    const k=el.dataset.k;S.open[k]=!S.open[k];refresh();
+    try{localStorage.setItem('panels.open',JSON.stringify(S.open));}catch(e){}
+    // The button that was pressed has just been redrawn, and the keyboard should still be on it.
+    const b=$(k==='info'?'#info .more':`#inputs [data-k="${k}"] button`);if(b&&b.focus)b.focus();
+    return false;
+  },
   sample(){CMD.sample();return false;},
   out(el){CMD[el.dataset.k](outScope());return false;},
   tab(el){S.tab=el.dataset.v;if(document.body.dataset)document.body.dataset.pane='view';renderMain();return false;},
@@ -2905,6 +2950,10 @@ const CMD={
   help(){$('#dlgHelp').showModal();},
 };
 $('#toolbar').addEventListener('click',e=>{const c=e.target.dataset&&e.target.dataset.cmd;if(c)CMD[c]();});
+// A menu closes once something in it is chosen, or the press lands anywhere else.
+const closeMenus=t=>{for(const m of $('#inputs').querySelectorAll('.menu[open]'))if(!t||!m.contains(t)||t.closest('.menu>div'))m.open=false;};
+window.addEventListener('click',e=>closeMenus(e.target));
+$('#dlgHelp').addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.cmd==='sample'){$('#dlgHelp').close();CMD.sample();}});
 function readFile(input,fn){
   input.addEventListener('change',e=>{
     const file=e.target.files[0];if(!file)return;
@@ -2933,6 +2982,7 @@ window.addEventListener('keydown',e=>{
   // no shortcut here reaches the project behind it, nor falls through to the browser's own.
   if(e.key==='F1'){e.preventDefault();return;}
   if(e.key==='Escape'&&S.pick){S.pick=null;if(S.tab==='roof')renderMain();return;}
+  if(e.key==='Escape')closeMenus();
   if(!(e.ctrlKey||e.metaKey))return;
   const k=e.key.toLowerCase(),typing=/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||'');
   const c=k==='s'?'save':k==='o'?'open':k==='p'?'print':!typing&&k==='z'?(e.shiftKey?'redo':'undo'):!typing&&k==='y'?'redo':null;
@@ -2951,6 +3001,7 @@ window.addEventListener('beforeunload',saveOnLeave);
 
 // ---- boot ----------------------------------------------------------------------------------
 $('#ver').textContent='v'+APP_VERSION;
+try{for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem('panels.open'))||{}))S.open[k]=v===true;}catch(e){}
 (()=>{
   let s=null;try{s=localStorage.getItem('panels.autosave');}catch(e){}
   try{const raw=s&&JSON.parse(s);if(raw)loadProject(raw);else startProject();}
