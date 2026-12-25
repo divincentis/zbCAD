@@ -292,7 +292,11 @@ const SNAP = '1-3/4" snap-lock, 17-3/4" on 23-7/8" coil';
   // The facet form folds away what is not typed for every facet, under a line saying how it is set.
   const pane = () => app.$('#inputs').innerHTML, fold = k => app.ev('ACT').fold({ dataset: { k } });
   app.ev('S').t = 'facet'; app.ev('refresh')();
-  t.ok(['m.w', 'e.0.type', 'o.profileId'].every(b => pane().includes(`data-b="${b}"`)) && ['y.start', 'o.split', 'op.0.x'].every(b => !pane().includes(`data-b="${b}"`)), 'shape, edges and profile are in view; layout, laps and openings are folded');
+  t.ok(['m.w', 'f.template', 'f.pitch'].every(b => pane().includes(`data-b="${b}"`)) && ['e.0.type', 'y.start', 'o.profileId', 'o.split', 'op.0.x'].every(b => !pane().includes(`data-b="${b}"`)), 'the shape and its sizes are in view; edges, layout, profile, laps and openings are folded');
+  t.ok(pane().includes('eave, hip, ridge, hip'), 'folded edges still say what each one is');
+  app.type('e.1.type', 'selnull', 'valley');
+  t.ok(pane().includes('eave, valley, ridge, hip · 1 set by hand'), 'and how many were changed');
+  app.ev('CMD').undo();
   t.ok(pane().includes('Square to the eave · from the centered seam') && pane().includes('project defaults') && />none</.test(pane()), 'a folded section says what it is set to');
   const depth = app.ev('undo').length;
   fold('layout');
@@ -384,7 +388,7 @@ const SNAP = '1-3/4" snap-lock, 17-3/4" on 23-7/8" coil';
     }
   };
   const view = (name, set) => { set(); app.ev('refresh')(); sweep(name); };
-  Object.assign(S.open, { layout: true, ov: true, op: true });
+  for (const k of ['edges', 'layout', 'ov', 'op', 'laps', 'allow', 'units', 'coil', 'ids', 'limits']) S.open[k] = true;
   view('trapezoid', () => { app.type('y.dir', 'sel', 'angle'); app.type('o.lapMode', 'selnull', 'stagger'); app.ev('ACT').addOpen(); app.ev('changed')(); });
   for (const tp of ['tri', 'para', 'angled']) view(tp, () => app.type('f.template', 'sel', tp));
   view('custom points', () => app.type('f.template', 'sel', 'custom'));
@@ -397,6 +401,26 @@ const SNAP = '1-3/4" snap-lock, 17-3/4" on 23-7/8" coil';
   for (const b of ['m.w', 'm.h', 'm.top', 'm.inset', 'm.apex', 'm.skew', 'm.h2', 'pt.N.N', 'wk.N.len', 'wk.N.turn', 'f.walk0', 'e.N.allow', 'op.N.x', 'op.N.w', 'y.angle', 'y.offset', 'f.north', 'f.pitch', 'o.lap', 'o.stagger', 'k.extraPanels',
     'q.cover', 'q.sheetW', 'q.rib', 'q.maxLen', 'q.minLen', 'q.lap', 'q.minSlope', 'q.psf', 'c.maxFt', 'c.maxLb', 'c.extra', 'c.setupFt', 'p.idMax', 'd.lap', 'd.stagger', 'd.purlinSp', 'd.purlin0', 'd.ripMin', 'd.allow.eave', 'd.allow.jamb'])
     t.ok(seen.has(b), `the sweep reached ${b}`);
+}
+
+// ===== folded sections: what is open, and getting to it =====
+{
+  const app = boot(), S = app.ev('S'), ACT = app.ev('ACT'), pane = () => app.$('#inputs').innerHTML;
+  app.load(app.ev('sampleProject')());
+  ACT.sel({ dataset: { t: 'project' } });
+  t.ok(['p.name', 'd.profileId', 'd.color'].every(b => pane().includes(`data-b="${b}"`)) && !/data-b="(u|c)\./.test(pane()) && pane().includes('no limits'), 'project settings open on the project and its panel, the rest folded under what it is set to');
+  ACT.sel({ dataset: { t: 'project', open: 'coil' } });
+  t.ok(pane().includes('data-b="c.maxFt"'), 'a link to a setting lands with its section open');
+  const saved = JSON.stringify(app.P);
+  ACT.fold({ dataset: { k: 'edges' } });
+  t.ok(JSON.parse(app.store.get('panels.open')).edges === true && JSON.stringify(app.P) === saved, 'what is open is remembered apart from the project');
+  const info = () => app.$('#info').innerHTML;
+  S.t = 'facet'; app.ev('refresh')();
+  t.ok(!/coverage/.test(info()), 'the line over the drawing is short');
+  ACT.fold({ dataset: { k: 'info' } });
+  t.ok(/strips/.test(info()) && /coverage/.test(info()) && /snap-lock/.test(info()), 'and gives the rest when asked');
+  app.ev('curProf')().gauge = 'heavy'; app.ev('curProf')().psf = null; S.t = 'profiles'; app.ev('refresh')();
+  t.ok(pane().includes('no coil weight'), 'a profile with no weight says so while the field is folded away');
 }
 
 // ===== review and output =====
